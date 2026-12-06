@@ -1,6 +1,21 @@
-<!DOCTYPE html>
+<?php
+/**
+ * Lugbara Learn. Sign-in is shared with Eltech Academy: same Google button,
+ * same accounts and the same session cookie (see academy/api/auth.php).
+ */
+require dirname(__DIR__) . '/academy/lib/bootstrap.php';
+
+$user = current_user();
+$clientId = config()['google_client_id'] ?? '';
+$server = [
+    'user' => $user ? ['name' => $user['name'], 'email' => $user['email'], 'picture' => $user['picture']] : null,
+    'clientId' => $clientId,
+];
+?><!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lugbara Learn</title>
+<meta name="csrf-token" content="<?= h(csrf_token()) ?>">
+<?php if ($clientId): ?><script src="https://accounts.google.com/gsi/client" async></script><?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday learning: warm, playful, tidy like a shipped app
@@ -49,13 +64,13 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 .pills{display:flex;gap:12px;font-weight:800;align-items:center}
 .pill{display:flex;align-items:center;gap:4px;white-space:nowrap}.pill svg{width:22px;height:22px}
 .acct{border:0;background:var(--ink);color:var(--bg);border-radius:999px;min-height:40px;padding:6px 16px;font-weight:800}
-.acct.av{width:40px;padding:0;background:var(--clay);color:#fff;font-family:"Baloo 2";font-size:18px}
+.acct.av{width:40px;height:40px;overflow:hidden;padding:0;background:var(--clay);color:#fff;font-family:"Baloo 2";font-size:18px}
 @media(max-width:720px){.logo span{display:none}.tabs{order:3;width:100%;justify-content:space-between;margin:0}.tabs a{flex:1;justify-content:center;padding:8px 4px}.pills{margin-left:auto}}
 </style>
 <header class="top">
 <a class="logo" href="#courses"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ffb400"/><path d="M3 27c6-7 10-9 15-5 4-6 9-8 19 3v3a19 19 0 0 1-34 0z" fill="#d2471f"/><path d="M12 33c3-3 6-4 8-2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Lugbara Learn</span></a>
 <nav class="tabs"><a href="#courses" data-v="courses">Courses</a><a href="#learn" data-v="learn">Learn</a><a href="#games" data-v="games">Games</a><a href="#words" data-v="words">Words</a></nav>
-<div class="pills"><span class="pill" title="Day streak"><svg><use href="#i-fire"/></svg><b id="pStreak">0</b></span><span class="pill" title="Total XP"><svg><use href="#i-bolt"/></svg><b id="pXp">0</b></span><span class="pill" title="Hearts"><svg><use href="#i-heart"/></svg><b id="pHeart">5</b></span><button class="acct" id="acct">Sign up</button></div>
+<div class="pills"><span class="pill" title="Day streak"><svg><use href="#i-fire"/></svg><b id="pStreak">0</b></span><span class="pill" title="Total XP"><svg><use href="#i-bolt"/></svg><b id="pXp">0</b></span><span class="pill" title="Hearts"><svg><use href="#i-heart"/></svg><b id="pHeart">5</b></span><button class="acct" id="acct">Sign in</button></div>
 </header>
 
 <style>
@@ -117,7 +132,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <div class="band" style="padding-top:0"><div class="in">
 <div class="sh2"><h2>How it works</h2></div>
 <ol class="steps">
-<li style="--c:#e6a100"><b>Sign up with your email</b><span>No password. We email a 6-digit code. You can try two lessons first as a guest.</span></li>
+<li style="--c:#e6a100"><b>Sign in with Google</b><span>One tap with your Google account, the same one you use for Eltech Academy. You can try two lessons first as a guest.</span></li>
 <li style="--c:#e6a100"><b>Finish Starter for free</b><span>Greetings, numbers, family, food, colours and days, with games to practise.</span></li>
 <li style="--c:#d2471f"><b>Enrol with mobile money</b><span>Pay for one course or the all-access pass. Approve the prompt on your phone with your PIN.</span></li>
 <li style="--c:#0b6b62"><b>Earn your certificate</b><span>Pass the final test at 80% and get a certificate with an ID anyone can verify.</span></li>
@@ -377,7 +392,10 @@ hard:{id:'hard',t:'Fluent Lugbara',lvl:'Hard',c:'#0b6b62',price:35000,soon:true,
 {t:'Telling a story',d:'Past tense and linking words',L:[['What happened yesterday'],['Tell a folk tale']]},
 {t:'Letters and messages',d:'Write to family and friends',L:[['A message on WhatsApp'],['A formal letter']]}]}
 };
-const LV=['easy','medium','hard'],PASS=80000,CODE='482160';
+const LV=['easy','medium','hard'],PASS=80000;
+const SV=<?= json_encode($server, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+const csrf=()=>document.querySelector('meta[name="csrf-token"]').content;
+const post=(url,data)=>fetch(url,{method:'POST',body:data,headers:{'X-CSRF-Token':csrf()},credentials:'same-origin'});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -392,6 +410,7 @@ const DEF=()=>({user:null,enrolled:['easy'],waitlist:false,done:{easy:['easy:0-0
 let S=DEF();
 try{const s=JSON.parse(localStorage.getItem('lugbara-demo-v2')||'null');if(s)S=Object.assign(DEF(),s,{done:Object.assign(DEF().done,s.done||{})})}catch(e){}
 if(S.day!==todayKey){S.today=0;S.day=todayKey}
+S.user=SV.user; /* the Google account signed in on the server, or null */
 const save=()=>{try{localStorage.setItem('lugbara-demo-v2',JSON.stringify(S))}catch(e){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
 const isDone=id=>S.done[id.split(':')[0]].includes(id);
@@ -405,7 +424,7 @@ const ico=(n,s)=>`<svg style="width:${s||18}px;height:${s||18}px"><use href="#${
 /* ---------- rendering ---------- */
 function renderTop(){
   $('#pStreak').textContent=S.streak;$('#pXp').textContent=S.xp;$('#pHeart').textContent=S.hearts;
-  const a=$('#acct');if(S.user){a.textContent=S.user.name.trim().charAt(0).toUpperCase()||'?';a.className='acct av';a.setAttribute('aria-label','My account')}else{a.textContent='Sign up';a.className='acct';a.removeAttribute('aria-label')}
+  const a=$('#acct');if(S.user){if(S.user.picture){a.innerHTML=`<img src="${esc(S.user.picture)}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">`}else a.textContent=S.user.name.trim().charAt(0).toUpperCase()||'?';a.className='acct av';a.setAttribute('aria-label','My account')}else{a.textContent='Sign in';a.className='acct';a.removeAttribute('aria-label')}
 }
 const hill=c=>`<svg viewBox="0 0 150 128" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="110" cy="40" r="18" fill="rgba(255,255,255,.35)"/><path d="M0 128 L70 50 Q85 36 100 52 L150 110 V128z" fill="rgba(0,0,0,.16)"/><path d="M20 128 q40-40 80-30 t50-10 V128z" fill="rgba(0,0,0,.22)"/></svg>`;
 function cardBtn(c){
@@ -441,7 +460,7 @@ function renderLearn(){
     +(c.soon?'':`<div class="trail"><button class="node big ${p.dn===p.n?'':'lock'}" style="--c:${c.c}" data-final="${cid}" aria-label="Final test">${ico(certFor(cid)?'i-star':'i-cup',38)}<span class="lbl">${certFor(cid)?'View certificate':'Final test and certificate'}</span></button><div class="gap"></div><div class="gap"></div></div>`);
   const g=Math.min(S.today/30,1);$('#ringArc').setAttribute('stroke-dasharray',(g*163.4).toFixed(1)+' 999');$('#goalTxt').textContent=S.today+' / 30 XP today';
   const w=V[(d.getDate()*7+d.getMonth())%V.length];$('#wodL').textContent=show(w.l);$('#wodE').textContent=w.e+(w.n?'. '+w.n:'');
-  $('#guestBox').innerHTML=S.user?`<h3>Hi ${esc(S.user.name.split(' ')[0])}</h3><p class="note" style="margin:0">Progress is saved to ${esc(S.user.email)}.</p><a class="link" href="#me">My courses and certificates</a>`:`<h3>Learning as a guest</h3><p class="note" style="margin:0">Sign up free to save your progress and earn certificates.</p><button class="btn wide" data-auth style="margin-top:12px">Create free account</button>`;
+  $('#guestBox').innerHTML=S.user?`<h3>Hi ${esc(S.user.name.split(' ')[0])}</h3><p class="note" style="margin:0">Signed in as ${esc(S.user.email)}.</p><a class="link" href="#me">My courses and certificates</a>`:`<h3>Learning as a guest</h3><p class="note" style="margin:0">Sign in with Google to save your progress and earn certificates.</p><button class="btn wide" data-auth style="margin-top:12px">Sign in with Google</button>`;
 }
 let cat='All';
 const cats=['All',...new Set(V.map(w=>w.cat))];
@@ -457,7 +476,7 @@ function renderGames(){
   $('#rushBest').innerHTML=S.rushBest?`${ico('i-star')} Best: ${S.rushBest} words`:'Not played yet';
 }
 function renderMe(){
-  if(!S.user){$('#meIn').innerHTML=`<div class="vh"><h1>Your account</h1><p>Sign up with your email to save progress, enrol in courses and keep your certificates.</p></div><button class="btn" data-auth style="margin-top:18px">Create free account</button>`;return}
+  if(!S.user){$('#meIn').innerHTML=`<div class="vh"><h1>Your account</h1><p>Sign in with your Google account to save progress, enrol in courses and keep your certificates.</p></div><button class="btn" data-auth style="margin-top:18px">Sign in with Google</button>`;return}
   $('#meIn').innerHTML=`<div class="vh" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><h1>${esc(S.user.name)}</h1><p>${esc(S.user.email)} · ${S.xp} XP · ${S.streak} day streak</p></div><button class="btn ghost" data-signout>Sign out</button></div>
   <div class="me"><div class="box"><h3>My courses</h3>${LV.map(id=>{const c=C[id],p=progress(id),en=enrolled(id);return `<div class="mc" style="--c:${c.c}"><span class="dot"></span><b>${esc(c.t)} <span class="note">${c.lvl}</span></b>${c.soon?`<span class="note" style="margin:0">${S.waitlist?'Waitlist':'Month 10'}</span>`:en?`<button class="link" data-go-learn="${id}">${p.dn?'Continue':'Start'}</button>`:`<button class="link" data-enrol="${id}">Enrol</button>`}<span></span>${en&&!c.soon?`<div class="prog"><i style="width:${p.dn/p.n*100}%"></i></div><span class="note" style="margin:0">${p.dn}/${p.n}</span>`:''}</div>`}).join('')}</div>
   <div class="box"><h3>Certificates</h3>${S.certs.length?S.certs.map(c=>`<div class="rc"><span><b>${esc(C[c.cid].t)}</b><br><span class="note">${esc(c.id)} · ${fmtDate(c.date)}</span></span><button class="link" data-cert="${esc(c.id)}">View</button></div>`).join(''):`<p class="note">Finish a course and pass its final test at 80% to earn your first certificate.</p><button class="link" data-demo-finish>Demo shortcut: mark Starter lessons complete</button>`}
@@ -492,18 +511,43 @@ function issueCert(cid){
 }
 
 /* ---------- sheets: auth and checkout ---------- */
-const sheet=$('#sheet'),shb=$('#shb');let after=null,pend=null,payT=0,payA=0,co=null;
+const sheet=$('#sheet'),shb=$('#shb');let payT=0,payA=0,co=null;
 function openSheet(html,wide){shb.innerHTML=html;$('#sbox').classList.toggle('widebox',!!wide);sheet.classList.add('on');const f=shb.querySelector('input:not([type=radio]),.btn');f&&f.focus()}
 function closeSheet(){sheet.classList.remove('on');clearInterval(payT);clearTimeout(payA)}
-function auth(then,why){
-  after=then||null;
-  openSheet(`<h2>Create your free account</h2><p class="note">${esc(why||'Save your progress, enrol in courses and earn certificates.')}</p><form id="fEmail" novalidate><label class="field">Your name <small>Printed on your certificate</small><input id="su-name" autocomplete="name" value="${S.user?esc(S.user.name):''}"></label><label class="field">Email<input id="su-email" type="email" autocomplete="email" inputmode="email"></label><div class="err" id="err"></div><button class="btn wide">Email me a code</button></form><p class="note">No password. Each time you sign in we email you a 6-digit code.</p>`);
+/* Sign in with Google, shared with Eltech Academy. "intent" is what to do once signed in
+   (the page reloads after sign-in, so it is kept in sessionStorage): enrol:<course>, cert:<course> or wait. */
+let gReady=false;
+async function onGoogle(r){
+  const st=$('#gstatus');if(st){st.className='note';st.textContent='Signing you in…'}
+  const f=new FormData();f.append('credential',r.credential);
+  try{const res=await (await post('../academy/api/auth.php',f)).json();
+    if(res.ok)return location.reload();
+    if(st){st.className='err';st.textContent=res.message||'Sign-in failed. Please try again.'}}
+  catch(e){if(st){st.className='err';st.textContent='Sign-in failed. Please try again.'}}
 }
-function codeStep(){
-  openSheet(`<h2>Check your email</h2><p>We sent a 6-digit code to <b>${esc(pend.email)}</b>.</p><p class="demo">Demo code: 482 160</p><form id="fCode" novalidate><label class="field">Code<input id="su-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label><div class="err" id="err"></div><button class="btn wide">Verify and continue</button></form><button class="link" data-act="back-email">Use a different email</button>`);
+function auth(intent,why){
+  try{intent?sessionStorage.setItem('ll-after',intent):sessionStorage.removeItem('ll-after')}catch(e){}
+  openSheet(`<h2>Sign in to Lugbara Learn</h2><p class="note">${esc(why||'Save your progress, enrol in courses and earn certificates.')}</p><div id="gbtn" style="margin:20px 0 8px;min-height:44px"></div><p id="gstatus" class="note" role="status" aria-live="polite"></p><p class="note">Use your Google account. It is the same sign-in as Eltech Academy, and we only use your name, email and photo. Your name appears on your certificates.</p>`);
+  const box=$('#gbtn');
+  if(!SV.clientId){box.innerHTML='<p class="err">Google sign-in is not set up yet.</p>';return}
+  const render=()=>{
+    if(!window.google||!google.accounts||!google.accounts.id)return false;
+    if(!gReady){google.accounts.id.initialize({client_id:SV.clientId,callback:onGoogle});gReady=true}
+    google.accounts.id.renderButton(box,{type:'standard',size:'large',theme:'filled_blue',text:'continue_with',shape:'pill',logo_alignment:'left'});
+    return true;
+  };
+  if(!render()){box.innerHTML='<p class="note">Loading Google sign-in…</p>';let n=0;const t=setInterval(()=>{if(render()||++n>40){clearInterval(t);if(n>40)box.innerHTML='<p class="err">Google sign-in did not load. Check your connection and try again.</p>'}},250)}
+}
+function runIntent(){
+  let i=null;try{i=sessionStorage.getItem('ll-after');sessionStorage.removeItem('ll-after')}catch(e){}
+  if(!i||!S.user)return;
+  const [what,cid]=i.split(':');
+  if(what==='enrol'&&C[cid])checkout(cid);
+  else if(what==='cert'&&C[cid]&&!certFor(cid))issueCert(cid);
+  else if(what==='wait'){S.waitlist=true;save();renderAll();toast('You are on the Fluent Lugbara waitlist')}
 }
 function checkout(cid){
-  if(!S.user)return auth(()=>checkout(cid),'Sign up to enrol. It takes 30 seconds.');
+  if(!S.user)return auth('enrol:'+cid,'Sign in to enrol. It takes a few seconds.');
   const c=C[cid];co={cid,plan:'one'};
   openSheet(`<h2>Enrol in ${esc(c.t)}</h2><form id="fPay" novalidate>
   <div class="rad" role="radiogroup" aria-label="Plan"><label><input type="radio" name="plan" value="one" checked><span><b>${esc(c.t)}</b><br><span class="note" style="margin:0">One course, lifetime access</span></span><b>${ugx(c.price)}</b></label><label><input type="radio" name="plan" value="pass"><span><b>All-access pass</b><br><span class="note" style="margin:0">Every course for a year, Hard included when it opens</span></span><b>${ugx(PASS)}</b></label></div>
@@ -534,13 +578,7 @@ shb.addEventListener('input',e=>{
 });
 shb.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,err=$('#err');
-  if(f.id==='fEmail'){const name=$('#su-name').value.trim(),email=$('#su-email').value.trim();
-    if(name.length<2){err.textContent='Enter your name as it should appear on your certificate.';return}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.textContent='Enter a valid email address.';return}
-    pend={name,email};codeStep()}
-  else if(f.id==='fCode'){if($('#su-code').value.replace(/\D/g,'')!==CODE){err.textContent='That code is not right. Check the email and try again.';return}
-    S.user=pend;save();closeSheet();renderAll();toast('Welcome, '+pend.name.split(' ')[0]+'! Your progress is saved.');const a=after;after=null;a&&a()}
-  else if(f.id==='fPay'){const net=(shb.querySelector('input[name=net]:checked')||{}).value,phone=$('#phone').value.replace(/\D/g,'');
+  if(f.id==='fPay'){const net=(shb.querySelector('input[name=net]:checked')||{}).value,phone=$('#phone').value.replace(/\D/g,'');
     if(!net){err.textContent='Choose MTN Mobile Money or Airtel Money.';return}
     if(!/^7\d{8}$/.test(phone)){err.textContent='Enter a 9-digit Ugandan mobile number, e.g. 772 123 456.';return}
     payWait(co.plan==='pass'?PASS:C[co.cid].price,net,$('#phone').value)}
@@ -552,7 +590,6 @@ sheet.addEventListener('click',e=>{
   if(cp){navigator.clipboard?.writeText(cp.dataset.copy).then(()=>toast('Certificate ID copied'),()=>toast('Copy blocked here: '+cp.dataset.copy));return}
   if(!a)return;const act=a.dataset.act;
   if(act==='close')closeSheet();
-  if(act==='back-email')auth(after);
   if(act==='approve')approve(co.amount,co.net,co.phone);
   if(act==='cancel-pay'||act==='retry-pay'){clearInterval(payT);clearTimeout(payA);checkout(co.cid)}
   if(act==='start-course'){closeSheet();goLearn(C[co.cid].soon?'medium':co.cid)}
@@ -636,7 +673,7 @@ function finish(){
   if(S.today<30&&S.today+gain>=30)toast('Daily goal reached. Streak extended!');
   if(S.today===0)S.streak++;
   S.xp+=gain;S.today+=gain;save();
-  P.endAct=(!S.user&&P.mode==='lesson'&&S.done.easy.length>=3)?()=>auth(null,'Nice work! Create a free account so you do not lose your progress.'):null;
+  P.endAct=(!S.user&&P.mode==='lesson'&&S.done.easy.length>=3)?()=>auth(null,'Nice work! Sign in with Google so you do not lose your progress.'):null;
   ob.innerHTML=`<div class="done">${scene(tick)}<h2>${P.miss===0?'Perfect!':P.mode==='game'?'Round over!':'Lesson complete!'}</h2><p>${esc(P.title)}</p><div class="stats"><div class="stat"><b style="color:#d98f00">+${gain}</b><span>XP earned</span></div><div class="stat"><b style="color:var(--ok)">${acc}%</b><span>Accuracy</span></div><div class="stat"><b style="color:#0b6b62">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b><span>Time</span></div></div></div>`;
   setFoot('','','Continue',false);
 }
@@ -700,7 +737,7 @@ function finalTest(cid){
   openPlayer({mode:'test',title:'Final test',q:buildTest(V.filter(w=>lessons(cid).some(l=>l.k&&l.k.split('|').some(p=>w.k.startsWith(p)))),10),onDone:(ok,n)=>{
     const pass=ok/n>=.8;
     return{html:`<div class="done">${scene(pass?tick:'')}<h2>${pass?'You passed!':'Almost there'}</h2><p>${ok} of ${n} correct (${Math.round(ok/n*100)}%). ${pass?`Your ${esc(c.t)} certificate is ready.`:'You need 80% to pass. Review the lessons and try again.'}</p></div>`,label:pass?'Get my certificate':'Back to the trail',
-      act:pass?()=>{if(S.user)issueCert(cid);else auth(()=>issueCert(cid),'Create a free account so your certificate carries your name.')}:null}}});
+      act:pass?()=>{if(S.user)issueCert(cid);else auth('cert:'+cid,'Sign in with Google so your certificate carries your name.')}:null}}});
 }
 
 /* ---------- games ---------- */
@@ -752,9 +789,9 @@ document.addEventListener('click',e=>{
   else if('skip' in ds)skipUnit(S.active,+ds.skip);
   else if('final' in ds){const c=certFor(ds.final);if(c)return showCert(c.id);const p=progress(ds.final);if(p.dn<p.n)return toast(`Finish all ${p.n} lessons to unlock the final test (${p.dn} done)`);finalTest(ds.final)}
   else if('auth' in ds)auth();
-  else if('wait' in ds){if(!S.user)return auth(()=>{S.waitlist=true;save();renderAll();toast('You are on the Fluent Lugbara waitlist')},'Sign up to join the waitlist.');S.waitlist=true;save();renderAll();toast('You are on the waitlist. We will email '+S.user.email)}
+  else if('wait' in ds){if(!S.user)return auth('wait','Sign in to join the waitlist.');S.waitlist=true;save();renderAll();toast('You are on the waitlist. We will email '+S.user.email)}
   else if('cert' in ds)showCert(ds.cert);
-  else if('signout' in ds){S.user=null;save();renderAll();location.hash='#courses';toast('Signed out')}
+  else if('signout' in ds){const f=new FormData();post('../academy/api/logout.php',f).catch(()=>{}).finally(()=>{location.hash='#courses';location.reload()})}
   else if('reset' in ds){S=DEF();save();renderAll();location.hash='#courses';toast('Demo reset')}
   else if('demoFinish' in ds){lessons('easy').forEach(l=>{if(!isDone(l.id))S.done.easy.push(l.id)});save();renderAll();goLearn('easy');toast('Starter lessons marked done. Take the final test at the end of the trail.')}
 });
@@ -768,7 +805,7 @@ $('#q').addEventListener('input',renderWords);
 $('#practiseSet').addEventListener('click',()=>{const l=$('#practiseSet')._list;openPlayer({mode:'lesson',title:cat==='All'?'Word bank practice':cat+' practice',id:null,q:build(shuf(l).slice(0,8),false)})});
 $('#goMem').addEventListener('click',memory);$('#goRush').addEventListener('click',rush);
 window.addEventListener('hashchange',route);
-renderAll();route();
+renderAll();route();runIntent();
 }
 </script>
 </body></html>
