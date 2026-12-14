@@ -108,11 +108,11 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 .getapp[hidden],.appband[hidden],.meapp[hidden]{display:none}
 @media(max-width:420px){.getapp span{display:none}.getapp{padding:6px 10px}}
 .acct.av{width:40px;height:40px;overflow:hidden;padding:0;background:var(--clay);color:#fff;font-family:"Baloo 2";font-size:18px}
-@media(max-width:720px){.logo span{display:none}.tabs{order:3;width:100%;justify-content:space-between;margin:0}.tabs a{flex:1;justify-content:center;padding:8px 4px}.pills{margin-left:auto}}
+@media(max-width:720px){.logo span{display:none}.tabs{order:3;width:100%;justify-content:space-between;margin:0}.tabs a{flex:1;justify-content:center;padding:8px 2px;font-size:14px}.pills{margin-left:auto}}
 </style>
 <header class="top">
 <a class="logo" href="#courses"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ffb400"/><path d="M3 27c6-7 10-9 15-5 4-6 9-8 19 3v3a19 19 0 0 1-34 0z" fill="#d2471f"/><path d="M12 33c3-3 6-4 8-2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Lugbara Learn</span></a>
-<nav class="tabs"><a href="#courses" data-v="courses">Courses</a><a href="#learn" data-v="learn">Learn</a><a href="#games" data-v="games">Games</a><a href="#words" data-v="words">Words</a></nav>
+<nav class="tabs"><a href="#courses" data-v="courses">Courses</a><a href="#learn" data-v="learn">Learn</a><a href="#games" data-v="games">Games</a><a href="#words" data-v="words">Words</a><a href="#translate" data-v="translate">Translate</a></nav>
 <div class="pills"><span class="pill" title="Day streak"><svg><use href="#i-sun"/></svg><b id="pStreak">0</b></span><span class="pill" title="Total XP"><svg><use href="#i-bolt"/></svg><b id="pXp">0</b></span><span class="pill" title="Words learned"><svg><use href="#i-leaf"/></svg><b id="pWords">0</b></span><button class="getapp" id="getApp" hidden title="Install the Lugbara Learn app"><svg><use href="#i-get"/></svg><span>Get app</span></button><button class="acct" id="acct">Sign in</button></div>
 </header>
 
@@ -333,6 +333,44 @@ td.nt{color:var(--mut);font-size:14px}
 .empty{padding:30px;text-align:center;color:var(--mut)}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
 </style>
+<style>
+.trbox{border:2px solid var(--line);border-radius:22px;overflow:hidden;margin-top:20px}
+.trhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--pan);border-bottom:2px solid var(--line);padding:8px 12px;font-weight:800}
+.trhead span:last-child{text-align:right}
+.trswap{border:2px solid var(--line);background:var(--bg);border-radius:999px;width:44px;height:44px;font-size:20px;display:grid;place-items:center}
+.trgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.trin{padding:16px;border-right:2px solid var(--line)}
+.trin textarea{width:100%;min-height:120px;border:0;background:none;color:var(--ink);font:600 20px/1.4 Nunito,sans-serif;resize:vertical;outline:none}
+.trin textarea:focus-visible{outline:none}
+.trbox:focus-within{border-color:#0f8a7e}
+.trout{padding:16px;background:color-mix(in srgb,var(--pan) 45%,var(--bg));display:flex;flex-direction:column;gap:10px}
+.trtext{font:800 24px/1.35 "Baloo 2",Nunito,sans-serif;color:var(--clay);min-height:64px;word-break:break-word}
+.trtext .unk{color:var(--mut);font-family:Nunito;font-weight:700;font-size:18px;border-bottom:2px dashed var(--line)}
+.trtext .ph{color:var(--mut);font:600 18px Nunito,sans-serif}
+.tracts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.trex{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.trex button{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;min-height:36px}
+.trparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:12px}
+.trp{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:2px}
+.trp .l{font:800 21px "Baloo 2";color:var(--clay)}.trp .e{font-weight:700}.trp .n{font-size:13px;color:var(--mut)}
+.trp .w{font-size:13px;font-weight:800;margin-top:6px;display:flex;align-items:center;gap:4px;color:var(--mut)}
+.trp .w.ok{color:var(--ok)}.trp .w svg{width:14px;height:14px}
+.trp.unk{border-style:dashed;background:none}.trp.unk .l{color:var(--mut);font-size:18px}
+.trhow{margin-top:22px;background:var(--pan);border-radius:16px;padding:14px 16px}
+@media(max-width:720px){.trin textarea{min-height:90px;font-size:18px}.trgrid{grid-template-columns:minmax(0,1fr)}.trin{border-right:0;border-bottom:2px solid var(--line)}}
+</style>
+<section class="view" id="v-translate"><div class="band"><div class="in">
+<div class="vh"><h1>Translate</h1><p>Type in English and see it in Lugbara, using the words and phrases from your lessons.</p></div>
+<div class="trbox">
+<div class="trhead"><span id="trFrom">English</span><button class="trswap" id="trSwap" aria-label="Swap languages" title="Swap languages">&#8644;</button><span id="trTo">Lugbara</span></div>
+<div class="trgrid">
+<div class="trin"><textarea id="trIn" aria-label="Text to translate" placeholder="Type here, e.g. Good morning, how are you?" maxlength="300"></textarea><div class="trex" id="trEx" aria-label="Examples"></div></div>
+<div class="trout"><div class="trtext" id="trOut" aria-live="polite"></div><div class="tracts"><button class="btn ghost" id="trCopy" disabled>Copy</button><button class="btn" id="trPractise" disabled>Practise these words</button></div></div>
+</div></div>
+<div id="trPartsWrap" hidden><h2 style="font-size:26px;margin-top:26px">Word by word</h2><div class="trparts" id="trParts"></div></div>
+<div class="trhow"><b>How this works</b><p class="note" style="margin:4px 0 0">Translate only uses the words and phrases taught in Lugbara Learn. It keeps them in the order you typed, and in full sentences Lugbara word order can differ. Words we have not taught yet stay grey, and more arrive as new lessons open.</p></div>
+</div></div></section>
+
 <section class="view" id="v-words"><div class="band"><div class="in">
 <div class="vh"><h1>Word bank</h1><p>Every word in Starter and Everyday Lugbara. Search in Lugbara or English; apostrophes are optional.</p></div>
 <div class="tools"><input id="q" type="search" placeholder="Search, e.g. mother or andri" aria-label="Search words"><div class="chips" id="chips"></div></div>
@@ -649,11 +687,12 @@ function renderMe(){
 }
 function route(){
   const h=(location.hash||'#courses').slice(1);
-  let v=['courses','learn','games','words','me'].includes(h)?h:h.startsWith('course-')&&C[h.slice(7)]?'course':'courses';
+  let v=['courses','learn','games','words','translate','me'].includes(h)?h:h.startsWith('course-')&&C[h.slice(7)]?'course':'courses';
   if(v==='course')renderCourse(h.slice(7));
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='course'&&a.dataset.v==='courses')));
   if(v==='me')renderMe();
+  if(v==='translate')renderTr();
   window.scrollTo(0,0);
 }
 function renderAll(){$('#heroStart').textContent=S.user&&LV.some(id=>progress(id).dn)?'Continue learning':'Start learning';renderTop();renderCatalog();renderLearn();renderWords();renderGames();const h=location.hash.slice(1);if(h.startsWith('course-')&&C[h.slice(7)])renderCourse(h.slice(7));if(h==='me')renderMe()}
@@ -690,7 +729,7 @@ function intentInfo(i){
   if(what==='place')return{title:'Sign in to find your level',next:'The 2-minute test starts',wait:'Then your placement test starts.'};
   if(what==='skip')return{title:'Sign in to test out',next:'The quick check starts',wait:'Then we open the test-out check.'};
   if(what==='game')return{title:'Sign in to play',next:'The game starts',wait:'Then your game starts.'};
-  if(what==='practice')return{title:'Sign in to practise',next:'Practice starts',wait:'Then your practice set starts.'};
+  if(what==='practice'||what==='trp')return{title:'Sign in to practise',next:'Practice starts',wait:'Then your practice set starts.'};
   if(what==='enrol')return{title:'Sign in to continue',next:'Unlock the course',wait:'Then we continue to the course.'};
   return{title:'Sign in to Lugbara Learn',next:'',wait:''};
 }
@@ -733,6 +772,7 @@ function runIntent(){
   else if(what==='place')placement();
   else if(what==='skip'&&C[cid]){S.active=cid;save();location.hash='#learn';testOutIntro(cid,+rest[1])}
   else if(what==='game'){location.hash='#games';arg==='rush'?rush():memory()}
+  else if(what==='trp'){location.hash='#translate';renderTr();$('#trPractise').click()}
   else if(what==='practice'){location.hash='#words';cat=arg||'All';renderWords();$('#practiseSet').click()}
   else if(what==='enrol'&&C[cid])checkout(cid);
   else if(what==='cert'&&C[cid]&&!certFor(cid))issueCert(cid);
@@ -832,19 +872,19 @@ let P=null;
 const ov=$('#ov'),ob=$('#ob'),of=$('#of'),obtn=$('#obtn'),omsg=$('#omsg');
 const guy=`<svg class="who" viewBox="0 0 76 84" aria-hidden="true"><ellipse cx="38" cy="80" rx="26" ry="4" fill="var(--line)"/><path d="M14 80q0-30 24-30t24 30z" fill="#0b6b62"/><circle cx="38" cy="30" r="18" fill="#7a4a24"/><path d="M20 26q2-16 18-16t18 16q-8-6-18-6t-18 6z" fill="#201a10"/><circle cx="32" cy="31" r="2.4" fill="#201a10"/><circle cx="44" cy="31" r="2.4" fill="#201a10"/><path d="M32 39q6 5 12 0" stroke="#201a10" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M26 60l12 8 12-8" stroke="#ffb400" stroke-width="4" fill="none"/></svg>`;
 function opts(w,n){const same=shuf(V.filter(x=>x.cat===w.cat&&x.id!==w.id&&x.e!==w.e));const rest=shuf(V.filter(x=>x.cat!==w.cat&&x.e!==w.e));return shuf([w,...same.concat(rest).slice(0,n-1)])}
+/* A lesson climbs from easy to hard: recognise (pick the meaning), match pairs,
+   true or false, pick the Lugbara word, put tiles in order, and only then type. */
 function build(words,teach){
-  const ws=shuf(words),q=[];
-  ws.slice(0,3).forEach(w=>q.push({ty:'pick',w}));
-  ws.slice(3,5).concat(ws.length<5?ws.slice(0,1):[]).forEach(w=>q.push({ty:'pickL',w}));
-  shuf(words).slice(0,2).forEach(w=>q.push({ty:'type',w}));
-  q.push({ty:'tf',w:shuf(words)[0]});
+  const ws=shuf(words),at=i=>ws[i%ws.length],q=[];
+  q.push({ty:'pick',w:at(0)},{ty:'pick',w:at(1)});
+  if(words.length>=3)q.push({ty:'match',ws:shuf(words).slice(0,5)});
+  q.push({ty:'tf',w:at(2)},{ty:'pickL',w:at(3)},{ty:'pick',w:at(4)},{ty:'pickL',w:at(5)});
   const multi=words.filter(w=>show(w.l).trim().includes(' '));
   if(multi.length)q.push({ty:'build',w:shuf(multi)[0]});
-  const body=shuf(q);
-  if(words.length>=3)body.splice(Math.min(3,body.length),0,{ty:'match',ws:shuf(words).slice(0,5)});
-  return teach?[{ty:'learn',ws:words.slice(0,8)},...body]:body;
+  shuf(words).slice(0,2).forEach(w=>q.push({ty:'type',w}));
+  return teach?[{ty:'learn',ws:words.slice(0,8)},...q]:q;
 }
-function buildTest(words,n,ordered){const ws=(ordered?words:shuf(words)).slice(0,n),T=['pick','pickL','pick','type'];return ws.map((w,i)=>({ty:T[i%4],w}))}
+function buildTest(words,n,ordered){const ws=(ordered?words:shuf(words)).slice(0,n),T=['pick','pick','pickL','pick','pickL','type'];return ws.map((w,i)=>({ty:T[Math.min(Math.floor(i*T.length/n),T.length-1)],w}))}
 function openPlayer(o){
   P=Object.assign({i:0,ok:0,miss:0,total:0,start:Date.now()},o);
   ov.classList.add('on');document.body.style.overflow='hidden';step();
@@ -1055,6 +1095,77 @@ $('#chips').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if
 $('#q').addEventListener('input',renderWords);
 $('#practiseSet').addEventListener('click',()=>{if(!signedIn('practice:'+cat))return;const l=$('#practiseSet')._list;openPlayer({mode:'lesson',title:cat==='All'?'Word bank practice':cat+' practice',id:null,q:build(shuf(l).slice(0,8),false)})});
 $('#goMem').addEventListener('click',()=>{if(signedIn('game:mem'))memory()});$('#goRush').addEventListener('click',()=>{if(signedIn('game:rush'))rush()});
+/* ---------- translate: only the words taught in the lessons ---------- */
+const TR={dir:'en',t:0};
+try{const o=JSON.parse(sessionStorage.getItem('ll-tr')||'null');if(o){TR.dir=o.dir==='lg'?'lg':'en';TR.text=o.text||''}}catch(e){}
+const enKey=s=>s.toLowerCase().replace(/[’ʼ`]/g,"'").replace(/\bi'm\b/g,'i am').replace(/\bwhere's\b/g,'where is').replace(/[^a-z0-9' ]+/g,' ').replace(/'/g,'').replace(/\s+/g,' ').trim();
+const NUMS={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','11':'eleven','12':'twelve','20':'twenty','30':'thirty','40':'forty','100':'one hundred','200':'two hundred','300':'three hundred','1000':'one thousand','1,000':'one thousand','1000000':'one million'};
+/* everyday English that means the same as a taught phrase */
+const EN_ALIAS={'thanks':'thank you','thank u':'thank you','hello':'how are you','hi':'how are you','good night':'sleep well','goodnight':'sleep well','mum':'mother','mom':'mother','mama':'mother','mummy':'mother','dad':'father','daddy':'father','papa':'father','grandma':'grandmother','granny':'grandmother','grandpa':'grandfather','peanuts':'groundnuts','peanut':'groundnuts','groundnut':'groundnuts','im fine':'i am fine','fine':'i am fine','hundred':'one hundred','thousand':'one thousand','million':'one million','sunrise':'the sun has risen'};
+const EN_NOTE={'hello':'Lugbara speakers greet with a question: “How are you?”','hi':'Lugbara speakers greet with a question: “How are you?”','fine':'The usual reply to Ngoni?'};
+const SKIP=new Set(['a','an','the']);
+let EN_IX=null,LG_IX=null;
+function trIndex(){
+  if(EN_IX)return;EN_IX=new Map();LG_IX=new Map();
+  V.forEach(w=>{const k=enKey(w.e);if(!EN_IX.has(k))EN_IX.set(k,w);w.l.split('/').forEach(f=>{const n=norm(f);if(n&&!LG_IX.has(n))LG_IX.set(n,w)})});
+  Object.entries(EN_ALIAS).forEach(([a,t])=>{if(!EN_IX.has(a)&&EN_IX.has(t))EN_IX.set(a,EN_IX.get(t))});
+}
+/* Greedy longest-phrase match, up to 6 words at a time. */
+function translate(text,dir){
+  trIndex();
+  const ix=dir==='en'?EN_IX:LG_IX,out=[];
+  /* punctuation splits the text into pieces; commas and full stops are kept */
+  text.replace(/(\d),(\d{3})/g,'$1$2').split(/([,.;:!?]+)/).forEach((seg,si)=>{
+  if(si%2){out.push({sep:seg[0]});return}
+  const toks=dir==='en'?enKey(seg).split(' ').filter(Boolean).flatMap(t=>(NUMS[t]||t).split(' ')):norm(seg).split(' ').filter(Boolean);
+  for(let i=0;i<toks.length;){
+    let hit=null,len=0;
+    for(let n=Math.min(6,toks.length-i);n>0&&!hit;n--){const ph=toks.slice(i,i+n).join(' ');
+      hit=ix.get(ph)||(n===1&&dir==='en'&&(ix.get(ph.replace(/ies$/,'y'))||ix.get(ph.replace(/es$/,''))||ix.get(ph.replace(/s$/,''))))||null;
+      if(hit){len=n;if(dir==='en'&&n===1&&EN_NOTE[ph])hit=Object.assign({},hit,{tip:EN_NOTE[ph]})}}
+    if(hit){out.push({w:hit,src:toks.slice(i,i+len).join(' ')});i+=len}
+    else{if(!(dir==='en'&&SKIP.has(toks[i])))out.push({unk:toks[i]});i++}
+  }});
+  return out;
+}
+/* Joins the pieces into one line: [{html,txt}] -> {html,txt} */
+function trJoin(parts,en){
+  let html='',txt='',first=true;
+  parts.forEach(x=>{
+    if(x.sep){if(x.sep==='?'||!txt||/[?.!,;:]$/.test(txt))return;html+=esc(x.sep);txt+=x.sep;return}
+    let t=x.w?(en?show(x.w.l):x.w.e):x.unk;if(first&&x.w){t=t.charAt(0).toUpperCase()+t.slice(1)}first=false;
+    const sp=txt?' ':'';
+    html+=sp+(x.w?esc(t):`<span class="unk" title="Not taught yet">${esc(t)}</span>`);txt+=sp+(x.w?t:`[${t}]`);
+  });
+  return{html,txt};
+}
+const lessonOf=w=>{for(const cid of LV){const l=lessons(cid).find(x=>x.k&&x.k.split('|').includes(w.k));if(l)return l}return null};
+function renderTr(){
+  const en=TR.dir==='en',inp=$('#trIn');
+  $('#trFrom').textContent=en?'English':'Lugbara';$('#trTo').textContent=en?'Lugbara':'English';
+  inp.placeholder=en?'Type here, e.g. Good morning, how are you?':"Type Lugbara here, e.g. Ngoni? Ma muke";
+  if(TR.text!==undefined&&inp.value!==TR.text)inp.value=TR.text;
+  const ex=en?['Good morning, how are you?','Thank you','Give me ten eggs','Where is the hospital?','Thank you, sleep well','Mother, father, grandmother']:['Ngoni?','Ma muke',"Awa'difo",'Arojo ngoa?','andri','mucele'];
+  $('#trEx').innerHTML=inp.value.trim()?'':'<span class="note" style="margin:0;align-self:center">Try:</span>'+ex.map(x=>`<button data-ex="${esc(x)}">${esc(x)}</button>`).join('');
+  const text=inp.value.trim(),all=text?translate(text,TR.dir):[],parts=all.filter(x=>!x.sep),words=[...new Map(parts.filter(x=>x.w).map(x=>[x.w.id,x.w])).values()];
+  const j=trJoin(all,en);
+  $('#trOut').innerHTML=!text?`<span class="ph">${en?'Lugbara':'English'} appears here</span>`:j.html;
+  $('#trOut').dataset.copy=j.txt.replace(/\[[^\]]*\][,.!;:]?\s*/g,'').replace(/[,;:]\s*$/,'').trim();
+  $('#trCopy').disabled=!words.length;$('#trPractise').disabled=words.length<2;$('#trPractise')._list=words;
+  $('#trPartsWrap').hidden=!parts.length;
+  $('#trParts').innerHTML=parts.map(x=>{
+    if(!x.w)return `<div class="trp unk"><span class="l">${esc(x.unk)}</span><span class="n">Not taught in Lugbara Learn yet.</span></div>`;
+    const w=x.w,l=lessonOf(w),dn=l&&isDone(l.id);
+    const where=!l?'':dn?`<span class="w ok">${ico('i-check',14)}You learned this in ${esc(l.t)}</span>`:`<span class="w">${C[l.cid].soon?ico('i-lock',14):''}Taught in ${esc(C[l.cid].t)}: ${esc(l.t)}</span>`;
+    return `<div class="trp"><span class="l">${esc(w.l.replace(/\//g,' / '))}</span><span class="e">${esc(w.e)}</span>${x.w.tip||w.n?`<span class="n">${esc(x.w.tip||w.n)}</span>`:''}${where}</div>`}).join('');
+  try{sessionStorage.setItem('ll-tr',JSON.stringify({dir:TR.dir,text:inp.value}))}catch(e){}
+}
+$('#trIn').addEventListener('input',()=>{TR.text=$('#trIn').value;clearTimeout(TR.t);TR.t=setTimeout(renderTr,120)});
+$('#trSwap').addEventListener('click',()=>{const out=$('#trOut').dataset.copy||'';TR.dir=TR.dir==='en'?'lg':'en';TR.text=out;renderTr();$('#trIn').focus()});
+$('#trEx').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;TR.text=b.dataset.ex;renderTr()});
+$('#trCopy').addEventListener('click',()=>{const t=$('#trOut').dataset.copy;navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast(t))});
+$('#trPractise').addEventListener('click',()=>{if(!signedIn('trp'))return;const l=$('#trPractise')._list;openPlayer({mode:'lesson',title:'Practise your translation',id:null,q:build(shuf(l).slice(0,8),false)})});
+
 /* ---------- install as an app ---------- */
 let installEvt=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
