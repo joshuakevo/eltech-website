@@ -188,7 +188,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <div class="band" style="padding-top:0"><div class="in">
 <div class="sh2"><h2>How it works</h2></div>
 <ol class="steps">
-<li style="--c:#e6a100"><b>Sign in with Google</b><span>One tap with your Google account, the same one you use for Eltech Academy. You can try the first lessons as a guest.</span></li>
+<li style="--c:#e6a100"><b>Sign in with Google</b><span>One tap with your Google account, the same one you use for Eltech Academy. Your lessons, XP and certificates are saved to it.</span></li>
 <li style="--c:#e6a100"><b>Take 5 lessons free</b><span>Greetings and numbers, with short scenes, word puzzles and games. No payment needed.</span></li>
 <li style="--c:#d2471f"><b>Unlock with mobile money</b><span>Pay for one course or the all-access pass. Approve the prompt on your phone with your PIN.</span></li>
 <li style="--c:#0b6b62"><b>Earn your certificate</b><span>Pass the final test at 80% and get a certificate with an ID anyone can verify.</span></li>
@@ -427,6 +427,18 @@ td.nt{color:var(--mut);font-size:14px}
 .sbox.widebox{width:min(820px,100%)}
 .sbox h2{font-size:30px;margin-right:40px}
 .sbox .x{position:absolute;right:12px;top:12px}
+.sheet.busy .x{display:none}
+.asteps{display:flex;align-items:center;gap:8px;margin:2px 44px 14px 0;white-space:nowrap;padding:0;list-style:none;font-size:13px;font-weight:800;color:var(--mut)}
+.asteps li{display:flex;align-items:center;gap:6px}.asteps li+li::before{content:'';width:22px;height:2px;background:var(--line);margin-right:2px}
+.asteps i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--lock);color:var(--mut)}
+.asteps .on{color:var(--ink)}.asteps .on i{background:#0f8a7e;color:#fff}
+.nextup{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;border:2px solid var(--line);background:var(--pan);border-radius:16px;padding:12px 14px;margin:14px 0 4px}
+.nextup .n{width:40px;height:40px;border-radius:50%;background:var(--sun);color:#2a1c00;display:grid;place-items:center;font:800 18px 'Baloo 2'}
+.nextup b{display:block;font-size:17px}.nextup span{color:var(--mut);font-size:14px}
+.gwrap{display:flex;justify-content:center;margin:20px 0 6px;min-height:44px}
+.busybox{text-align:center;padding:18px 0 8px}
+.busybox .spin2{width:46px;height:46px;border-radius:50%;border:5px solid var(--line);border-top-color:#0f8a7e;margin:0 auto 14px;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
 .field{display:grid;gap:6px;font-weight:800;margin:14px 0}
 .field small{font-weight:600;color:var(--mut)}
 .field input{font:inherit;font-size:16px;font-weight:600;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;width:100%}
@@ -611,7 +623,7 @@ function renderLearn(){
   $('#path').innerHTML=html;
   const g=Math.min(S.today/30,1);$('#ringArc').setAttribute('stroke-dasharray',(g*163.4).toFixed(1)+' 999');$('#goalTxt').textContent=S.today+' / 30 XP today';
   const w=V[(d.getDate()*7+d.getMonth())%V.length];$('#wodL').textContent=show(w.l);$('#wodE').textContent=w.e+(w.n?'. '+w.n:'');
-  $('#guestBox').innerHTML=S.user?`<h3>Hi ${esc(S.user.name.split(' ')[0])}</h3><p class="note" style="margin:0">Signed in as ${esc(S.user.email)}.</p><a class="link" href="#me">My courses and certificates</a>`:`<h3>Learning as a guest</h3><p class="note" style="margin:0">Sign in with Google to save your progress and earn certificates.</p><button class="btn wide" data-auth style="margin-top:12px">Sign in with Google</button>`;
+  $('#guestBox').innerHTML=S.user?`<h3>Hi ${esc(S.user.name.split(' ')[0])}</h3><p class="note" style="margin:0">Signed in as ${esc(S.user.email)}.</p><a class="link" href="#me">My courses and certificates</a>`:`<h3>Sign in to start</h3><p class="note" style="margin:0">Lessons open once you sign in with Google. It takes a few seconds and keeps your progress safe.</p><button class="btn wide" data-auth style="margin-top:12px">Sign in with Google</button>`;
 }
 let cat='All';
 const cats=['All',...new Set(V.map(w=>w.cat))];
@@ -644,7 +656,7 @@ function route(){
   if(v==='me')renderMe();
   window.scrollTo(0,0);
 }
-function renderAll(){renderTop();renderCatalog();renderLearn();renderWords();renderGames();const h=location.hash.slice(1);if(h.startsWith('course-')&&C[h.slice(7)])renderCourse(h.slice(7));if(h==='me')renderMe()}
+function renderAll(){$('#heroStart').textContent=S.user&&LV.some(id=>progress(id).dn)?'Continue learning':'Start free';renderTop();renderCatalog();renderLearn();renderWords();renderGames();const h=location.hash.slice(1);if(h.startsWith('course-')&&C[h.slice(7)])renderCourse(h.slice(7));if(h==='me')renderMe()}
 
 /* ---------- certificate ---------- */
 function certHTML(c,sample){
@@ -663,39 +675,87 @@ function issueCert(cid){
 
 /* ---------- sheets: auth and checkout ---------- */
 const sheet=$('#sheet'),shb=$('#shb');let co=null;
-function openSheet(html,wide){shb.innerHTML=html;$('#sbox').classList.toggle('widebox',!!wide);sheet.classList.add('on');const f=shb.querySelector('input:not([type=radio]),.btn');f&&f.focus()}
-function closeSheet(){sheet.classList.remove('on');clearTimeout(pollT)}
+function openSheet(html,wide){sheet.classList.remove('busy');shb.innerHTML=html;$('#sbox').classList.toggle('widebox',!!wide);sheet.classList.add('on');const f=shb.querySelector('input:not([type=radio]),.btn');f&&f.focus()}
+function closeSheet(){if(sheet.classList.contains('busy'))return;sheet.classList.remove('on');clearTimeout(pollT)}
 /* Sign in with Google, shared with Eltech Academy. "intent" is what to do once signed in
    (the page reloads after sign-in, so it is kept in sessionStorage): enrol:<course>, cert:<course> or wait. */
-let gReady=false;
-async function onGoogle(r){
-  const st=$('#gstatus');if(st){st.className='note';st.textContent='Signing you in…'}
-  const f=new FormData();f.append('credential',r.credential);
-  try{const res=await (await post('../academy/api/auth.php',f)).json();
-    if(res.ok)return location.reload();
-    if(st){st.className='err';st.textContent=res.message||'Sign-in failed. Please try again.'}}
-  catch(e){if(st){st.className='err';st.textContent='Sign-in failed. Please try again.'}}
+let gReady=false,authArgs=[];
+/* What the visitor was about to do, as words and (for lessons) the lesson itself. */
+function intentInfo(i){
+  const [what,...rest]=(i||'').split(':'),arg=rest.join(':');
+  const lessonCard=id=>{const cid=id.split(':')[0],L=lessons(cid),l=L.find(x=>x.id===id);if(!l)return null;
+    return{l,html:`<div class="nextup"><span class="n">${L.indexOf(l)+1}</span><div><b>${esc(l.t)}</b><span>Lesson ${L.indexOf(l)+1} · ${esc(C[cid].units[l.ui].t)}${isFree(l)&&!enrolled(cid)?' · Free':''}</span></div></div>`}};
+  if(what==='start'&&C[arg]){const id=curId(arg)||lessons(arg)[0].id,c=lessonCard(id);return{title:'Sign in to start learning',next:'Your lesson opens',card:c&&c.html,wait:c?`Then we open <b>${esc(c.l.t)}</b>.`:''}}
+  if(what==='lesson'){const c=lessonCard(arg);return{title:'Sign in to start this lesson',next:'Your lesson opens',card:c&&c.html,wait:c?`Then we open <b>${esc(c.l.t)}</b>.`:''}}
+  if(what==='place')return{title:'Sign in to find your level',next:'The 2-minute test starts',wait:'Then your placement test starts.'};
+  if(what==='skip')return{title:'Sign in to test out',next:'The quick check starts',wait:'Then we open the test-out check.'};
+  if(what==='game')return{title:'Sign in to play',next:'The game starts',wait:'Then your game starts.'};
+  if(what==='practice')return{title:'Sign in to practise',next:'Practice starts',wait:'Then your practice set starts.'};
+  if(what==='enrol')return{title:'Sign in to unlock',next:'Choose how to pay',wait:'Then we open the payment step.'};
+  return{title:'Sign in to Lugbara Learn',next:'',wait:''};
 }
+/* Sign in with Google, shared with Eltech Academy. The page reloads after sign-in, so the
+   intent (what to do next) is kept in sessionStorage and run by runIntent(). */
 function auth(intent,why){
+  authArgs=[intent,why];
   try{intent?sessionStorage.setItem('ll-after',intent):sessionStorage.removeItem('ll-after')}catch(e){}
-  openSheet(`<h2>Sign in to Lugbara Learn</h2><p class="note">${esc(why||'Save your progress, enrol in courses and earn certificates.')}</p><div id="gbtn" style="margin:20px 0 8px;min-height:44px"></div><p id="gstatus" class="note" role="status" aria-live="polite"></p><p class="note">Use your Google account. It is the same sign-in as Eltech Academy, and we only use your name, email and photo. Your name appears on your certificates.</p>`);
+  const I=intentInfo(intent);
+  openSheet(`${I.next?`<ol class="asteps" aria-label="Steps"><li class="on"><i>1</i>Sign in</li><li><i>2</i>${esc(I.next)}</li></ol>`:''}<h2>${esc(I.title)}</h2><p class="note">${esc(why||'Your lessons, XP and certificates are saved to your Google account, on any phone or computer.')}</p>${I.card||''}<div class="gwrap" id="gbtn"></div><p id="gstatus" class="note" role="status" aria-live="polite" style="text-align:center"></p><p class="note">The same sign-in as Eltech Academy. We only use your name, email and photo, and your name goes on your certificates.</p>`);
   const box=$('#gbtn');
   if(!SV.clientId){box.innerHTML='<p class="err">Google sign-in is not set up yet.</p>';return}
   const render=()=>{
     if(!window.google||!google.accounts||!google.accounts.id)return false;
     if(!gReady){google.accounts.id.initialize({client_id:SV.clientId,callback:onGoogle});gReady=true}
-    google.accounts.id.renderButton(box,{type:'standard',size:'large',theme:'filled_blue',text:'continue_with',shape:'pill',logo_alignment:'left'});
+    google.accounts.id.renderButton(box,{type:'standard',size:'large',theme:'filled_blue',text:'continue_with',shape:'pill',logo_alignment:'left',width:280});
     return true;
   };
   if(!render()){box.innerHTML='<p class="note">Loading Google sign-in…</p>';let n=0;const t=setInterval(()=>{if(render()||++n>40){clearInterval(t);if(n>40)box.innerHTML='<p class="err">Google sign-in did not load. Check your connection and try again.</p>'}},250)}
 }
+/* Google has answered: lock the screen until the page reloads signed in. */
+async function onGoogle(r){
+  const I=intentInfo(authArgs[0]);
+  openSheet(`<div class="busybox" aria-live="polite"><div class="spin2" aria-hidden="true"></div><h2 style="margin:0">Signing you in…</h2><p class="note">${I.wait||'One moment.'} Please keep this page open.</p></div>`);
+  sheet.classList.add('busy');
+  const fail=msg=>{sheet.classList.remove('busy');auth(...authArgs);const st=$('#gstatus');if(st){st.className='err';st.textContent=msg}};
+  const f=new FormData();f.append('credential',r.credential);
+  try{const res=await (await post('../academy/api/auth.php',f)).json();
+    if(res.ok)return location.reload();
+    fail(res.message||'Sign-in failed. Please try again.')}
+  catch(e){fail('Sign-in failed. Check your connection and try again.')}
+}
 function runIntent(){
   let i=null;try{i=sessionStorage.getItem('ll-after');sessionStorage.removeItem('ll-after')}catch(e){}
   if(!i||!S.user)return;
-  const [what,cid]=i.split(':');
-  if(what==='enrol'&&C[cid])checkout(cid);
+  const [what,...rest]=i.split(':'),arg=rest.join(':'),cid=rest[0];
+  toast('Signed in as '+S.user.name.split(' ')[0]);
+  if(what==='start'&&C[cid])startCourse(cid);
+  else if(what==='lesson')tryLesson(arg);
+  else if(what==='place')placement();
+  else if(what==='skip'&&C[cid]){S.active=cid;save();location.hash='#learn';testOutIntro(cid,+rest[1])}
+  else if(what==='game'){location.hash='#games';arg==='rush'?rush():memory()}
+  else if(what==='practice'){location.hash='#words';cat=arg||'All';renderWords();$('#practiseSet').click()}
+  else if(what==='enrol'&&C[cid])checkout(cid);
   else if(what==='cert'&&C[cid]&&!certFor(cid))issueCert(cid);
   else if(what==='wait'){S.waitlist=true;save();renderAll();toast('You are on the Fluent Lugbara waitlist')}
+}
+/* Lessons, tests and games need a signed-in account. Returns true when signed in;
+   otherwise opens sign-in, and the action runs by itself after signing in. */
+function signedIn(intent){if(S.user)return true;auth(intent);return false}
+function tryLesson(id){
+  const cid=id.split(':')[0],l=lessons(cid).find(x=>x.id===id);if(!l)return;
+  if(C[cid].soon)return toast('This course is not open yet');
+  if(!canPlay(l))return checkout(cid,cid==='easy'?`You finished your ${FREE} free lessons. Unlock the rest of Lugbara Starter to keep going.`:'');
+  if(!isDone(l.id)&&l.id!==curId(cid))return toast('Finish the lesson before this one first, or test out of the unit');
+  if(!signedIn('lesson:'+id))return;
+  if(location.hash!=='#learn'){S.active=cid;save();location.hash='#learn'}
+  startLesson(l.id);
+}
+/* "Start free", "Start" and "Continue": open the trail and go straight into the next lesson. */
+function startCourse(cid){
+  if(!signedIn('start:'+cid))return;
+  goLearn(cid);
+  const id=curId(cid),l=id&&lessons(cid).find(x=>x.id===id);
+  if(l&&canPlay(l)&&!C[cid].soon)startLesson(id);
 }
 const WA='https://wa.me/256705636699?text=';
 const PROD=cid=>'lugbara-'+cid;
@@ -974,14 +1034,10 @@ document.addEventListener('click',e=>{
   const ds=t.dataset;
   if('open' in ds)location.hash='#course-'+ds.open;
   else if('enrol' in ds)checkout(ds.enrol);
-  else if('goLearn' in ds)goLearn(ds.goLearn);
+  else if('goLearn' in ds)startCourse(ds.goLearn);
   else if('course' in ds){S.active=ds.course;save();renderLearn()}
-  else if('lesson' in ds){const cid=ds.lesson.split(':')[0],l=lessons(cid).find(x=>x.id===ds.lesson);
-    if(C[cid].soon)return toast('This course is not open yet');
-    if(!canPlay(l))return checkout(cid,cid==='easy'?`You finished your ${FREE} free lessons. Unlock the rest of Lugbara Starter to keep going.`:'');
-    if(!isDone(l.id)&&l.id!==curId(cid))return toast('Finish the lesson before this one first, or test out of the unit');
-    startLesson(l.id)}
-  else if('skip' in ds)testOutIntro(S.active,+ds.skip);
+  else if('lesson' in ds)tryLesson(ds.lesson);
+  else if('skip' in ds){if(signedIn('skip:'+S.active+':'+ds.skip))testOutIntro(S.active,+ds.skip)}
   else if('final' in ds){const c=certFor(ds.final);if(c)return showCert(c.id);if(C[ds.final].soon)return;if(!enrolled(ds.final))return checkout(ds.final);const p=progress(ds.final);if(p.dn<p.n)return toast(`Finish all ${p.n} lessons to unlock the final test (${p.dn} done)`);finalTest(ds.final)}
   else if('auth' in ds)auth();
   else if('wait' in ds){if(!S.user)return auth('wait','Sign in to join the waitlist.');S.waitlist=true;save();renderAll();toast('You are on the waitlist. We will email '+S.user.email)}
@@ -992,13 +1048,13 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id==='fVerify'){e.preventDefault();const v=$('#vid').value.trim().toUpperCase(),c=S.certs.find(x=>x.id===v);$('#vres').innerHTML=c?`<b style="color:var(--ok)">Valid.</b> ${esc(c.name)}, ${esc(C[c.cid].t)} (${C[c.cid].lvl}), issued ${fmtDate(c.date)}.`:v?`<b style="color:var(--bad)">Not found.</b> Check the ID and try again.`:''}});
 $('#acct').addEventListener('click',()=>{S.user?location.hash='#me':auth()});
-$('#heroPlace').addEventListener('click',placement);
-$('#heroStart').addEventListener('click',e=>{e.preventDefault();goLearn('easy')});
+$('#heroPlace').addEventListener('click',()=>{if(signedIn('place'))placement()});
+$('#heroStart').addEventListener('click',e=>{e.preventDefault();startCourse(S.active==='easy'||enrolled(S.active)?S.active:'easy')});
 $('#certPreview').addEventListener('click',()=>openSheet(`<h2>Sample certificate</h2><div style="margin:16px 0">${certHTML({name:S.user?S.user.name:'Achaa Grace',cid:'medium',id:'LL-2026-SAMPL',date:Date.now()},true)}</div><p class="note">Yours carries your own name and a unique ID that anyone can check on the verify page.</p>`,true));
 $('#chips').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){cat=c.dataset.c;renderWords()}});
 $('#q').addEventListener('input',renderWords);
-$('#practiseSet').addEventListener('click',()=>{const l=$('#practiseSet')._list;openPlayer({mode:'lesson',title:cat==='All'?'Word bank practice':cat+' practice',id:null,q:build(shuf(l).slice(0,8),false)})});
-$('#goMem').addEventListener('click',memory);$('#goRush').addEventListener('click',rush);
+$('#practiseSet').addEventListener('click',()=>{if(!signedIn('practice:'+cat))return;const l=$('#practiseSet')._list;openPlayer({mode:'lesson',title:cat==='All'?'Word bank practice':cat+' practice',id:null,q:build(shuf(l).slice(0,8),false)})});
+$('#goMem').addEventListener('click',()=>{if(signedIn('game:mem'))memory()});$('#goRush').addEventListener('click',()=>{if(signedIn('game:rush'))rush()});
 /* ---------- install as an app ---------- */
 let installEvt=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
