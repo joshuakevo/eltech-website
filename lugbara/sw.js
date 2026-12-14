@@ -1,7 +1,7 @@
 /* Lugbara Learn service worker: makes the app installable and gives it an
    offline fallback. Pages are always fetched fresh when online (sign-in and
    new content must never be stale); the last good copy is used offline. */
-const CACHE = 'lugbara-app-v1';
+const CACHE = 'lugbara-app-v2';
 const SHELL = ['./', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

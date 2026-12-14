@@ -861,6 +861,8 @@ sheet.addEventListener('click',e=>{
   if(!a)return;const act=a.dataset.act;
   if(act==='close')closeSheet();
   if(act==='retry-pay'){clearTimeout(pollT);checkout(co.cid)}
+  if(act==='signout'){sheet.classList.remove('busy');signOut()}
+  if(act==='reload')location.reload();
   if(act==='testout'){closeSheet();skipUnit(a.dataset.cid,+a.dataset.ui)}
   if(act==='unlock-easy')checkout('easy');
   if(act==='start-course'){closeSheet();goLearn(C[co.cid].soon?'medium':co.cid)}
@@ -1082,7 +1084,7 @@ document.addEventListener('click',e=>{
   else if('auth' in ds)auth();
   else if('wait' in ds){if(!S.user)return auth('wait','Sign in to join the waitlist.');S.waitlist=true;save();renderAll();toast('You are on the waitlist. We will email '+S.user.email)}
   else if('cert' in ds)showCert(ds.cert);
-  else if('signout' in ds){const f=new FormData();post('../academy/api/logout.php',f).catch(()=>{}).finally(()=>{location.hash='#courses';location.reload()})}
+  else if('signout' in ds)signOut();
   else if('install' in ds)installApp();
   else if('reset' in ds){const u=S.user;S=DEF();S.user=u;save();renderAll();location.hash='#courses';toast('Progress reset on this device')}
 });
@@ -1166,6 +1168,38 @@ $('#trEx').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if
 $('#trCopy').addEventListener('click',()=>{const t=$('#trOut').dataset.copy;navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast(t))});
 $('#trPractise').addEventListener('click',()=>{if(!signedIn('trp'))return;const l=$('#trPractise')._list;openPlayer({mode:'lesson',title:'Practise your translation',id:null,q:build(shuf(l).slice(0,8),false)})});
 
+/* ---------- sign out ---------- */
+/* Signs out of the shared Eltech account. The screen is locked while it runs; a stale
+   security token is refreshed and retried, and the app's offline copy of the page
+   (which shows the signed-in account) is deleted so it can never reappear. */
+async function signOut(){
+  openSheet(`<div class="busybox" aria-live="polite"><div class="spin2" aria-hidden="true"></div><h2 style="margin:0">Signing you out…</h2><p class="note">One moment.</p></div>`);
+  sheet.classList.add('busy');
+  try{window.google&&google.accounts&&google.accounts.id&&google.accounts.id.disableAutoSelect()}catch(e){}
+  const tryOut=()=>post('../academy/api/logout.php',new FormData());
+  let ok=false;
+  try{
+    let r=await tryOut();
+    if(r.status===403){ // the page's security token is out of date: fetch a fresh one and retry
+      const html=await (await fetch(location.pathname,{cache:'no-store',credentials:'same-origin'})).text();
+      const m=html.match(/name="csrf-token" content="([^"]+)"/);
+      if(m){document.querySelector('meta[name="csrf-token"]').content=m[1];r=await tryOut()}
+    }
+    ok=r.ok;
+  }catch(e){}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('lugbara-app-')).map(k=>caches.delete(k)))}}catch(e){}
+  if(!ok){sheet.classList.remove('busy');return openSheet(`<h2>We could not sign you out</h2><p>Check your internet connection and try again.</p><button class="btn wide" data-act="signout">Try again</button>`)}
+  try{['ll-after','ll-tr'].forEach(k=>sessionStorage.removeItem(k));sessionStorage.setItem('ll-bye','1')}catch(e){}
+  S.user=null;save();
+  location.hash='#courses';location.reload();
+}
+function afterSignOut(){
+  let bye=false;try{bye=sessionStorage.getItem('ll-bye')==='1';sessionStorage.removeItem('ll-bye')}catch(e){}
+  if(!bye)return;
+  if(S.user)openSheet(`<h2>You are still signed in</h2><p>Signing out did not finish. Please try once more.</p><button class="btn wide" data-act="signout">Sign out</button>`);
+  else toast('You are signed out');
+}
+
 /* ---------- install as an app ---------- */
 let installEvt=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1189,7 +1223,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 $('#getApp').addEventListener('click',installApp);
 
 window.addEventListener('hashchange',route);
-renderAll();route();runIntent();showInstallUI();
+renderAll();route();runIntent();afterSignOut();showInstallUI();
 }
 </script>
 </body></html>
