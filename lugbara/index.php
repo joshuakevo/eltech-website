@@ -10,7 +10,35 @@ $clientId = config()['google_client_id'] ?? '';
 $server = [
     'user' => $user ? ['name' => $user['name'], 'email' => $user['email'], 'picture' => $user['picture']] : null,
     'clientId' => $clientId,
+    // Payments use the same Marz Pay account and tables as the AI courses (academy/api/pay-start.php)
+    'payReady' => marzpay_configured(),
+    'access' => ['levels' => [], 'pass_until' => null],
+    'payments' => [],
 ];
+try {
+    $prices = course_prices();
+    $server['prices'] = ['easy' => $prices['lugbara-easy'], 'medium' => $prices['lugbara-medium'], 'pass' => $prices['lugbara-pass']];
+    if ($user) {
+        $server['access'] = lugbara_access((int) $user['id']);
+        $stmt = db()->prepare(
+            "SELECT course, amount, phone, reference, provider_txn, updated_at FROM academy_payments
+             WHERE user_id = ? AND status = 'completed' AND course LIKE 'lugbara-%' ORDER BY updated_at DESC"
+        );
+        $stmt->execute([$user['id']]);
+        $titles = lugbara_products();
+        foreach ($stmt->fetchAll() as $row) {
+            $server['payments'][] = [
+                'item' => $titles[$row['course']]['title'] ?? $row['course'],
+                'amount' => (int) $row['amount'],
+                'phone' => substr($row['phone'], 0, -6) . '•••' . substr($row['phone'], -3),
+                'ref' => $row['provider_txn'] ?: substr($row['reference'], 0, 8),
+                'date' => strtotime($row['updated_at']) * 1000,
+            ];
+        }
+    }
+} catch (Throwable $e) {
+    error_log('Lugbara: could not load access or prices: ' . $e->getMessage());
+}
 ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lugbara Learn</title>
@@ -168,7 +196,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 </div></div>
 <div class="band certband"><div><h2 style="font-size:clamp(28px,3.4vw,36px)">A certificate employers can check</h2><p class="note" style="font-size:16px">Every certificate carries your name, level, date and a unique ID. Share it on WhatsApp or LinkedIn; anyone can confirm it on the verify page.</p><button class="btn dark" id="certPreview" style="margin-top:12px">Preview a certificate</button></div><div id="certSample"></div></div>
 <div class="band appband" id="appBand" hidden><div><h2>Put Lugbara on your home screen</h2><p>Install Lugbara Learn as an app. It opens straight to your lessons, full screen, with no browser bars and no app store.</p><ul><li><svg><use href="#i-check"/></svg>One tap from your home screen</li><li><svg><use href="#i-check"/></svg>Tiny download, under 100 KB</li><li><svg><use href="#i-check"/></svg>Signs in with the same Google account</li></ul><button class="btn" data-install><svg width="20" height="20"><use href="#i-get"/></svg>Install the app</button></div><div class="aphone" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="papp"><img src="icons/icon-192.png" alt="">Lugbara</span><i></i><i></i><i></i><i></i></div></div>
-<div class="band foot"><div class="in">Lugbara Learn demo build. Words follow the Ayivu standard taught in schools and still need checking by native speakers. Payments, emails and certificates here are simulated.</div></div>
+<div class="band foot"><div class="in">Lugbara Learn demo build. Words follow the Ayivu standard taught in schools and still need checking by native speakers. Payments are real mobile money through Marz Pay, the same as Eltech Academy. Certificates are kept on this device for now.</div></div>
 </section>
 
 <style>
@@ -416,6 +444,11 @@ td.nt{color:var(--mut);font-size:14px}
 .ph span{padding:12px;background:var(--pan);font-weight:800;display:flex;align-items:center}
 .ph input{border:0!important;border-radius:0!important}
 .wait{text-align:center;padding:10px 0}
+.howpay{list-style:none;counter-reset:h;padding:0;margin:16px 0 4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.howpay li{counter-increment:h;background:var(--pan);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.3}
+.howpay li::before{content:counter(h);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#0f8a7e;color:#fff;font-weight:800;margin-bottom:6px}
+.howpay b{display:block;font-size:14px}.howpay span{color:var(--mut)}
+@media(max-width:480px){.howpay{grid-template-columns:minmax(0,1fr)}.howpay li{display:grid;grid-template-columns:auto 1fr;column-gap:10px}.howpay li::before{grid-row:span 2;margin:0}}
 .phone{width:120px;height:200px;margin:8px auto 14px;display:block}
 .spin{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
 .rcpt{border:2px dashed var(--line);border-radius:16px;padding:14px 18px;display:grid;gap:6px;margin:16px 0;font-size:15px}
@@ -470,8 +503,9 @@ hard:{id:'hard',t:'Fluent Lugbara',lvl:'Hard',c:'#0b6b62',price:35000,soon:true,
 {t:'Telling a story',d:'Past tense and linking words',L:[['What happened yesterday'],['Tell a folk tale']]},
 {t:'Letters and messages',d:'Write to family and friends',L:[['A message on WhatsApp'],['A formal letter']]}]}
 };
-const LV=['easy','medium','hard'],PASS=80000;
+const LV=['easy','medium','hard'];let PASS=80000;
 const SV=<?= json_encode($server, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+if(SV.prices){C.easy.price=SV.prices.easy;C.medium.price=SV.prices.medium;PASS=SV.prices.pass}
 const csrf=()=>document.querySelector('meta[name="csrf-token"]').content;
 const post=(url,data)=>fetch(url,{method:'POST',body:data,headers:{'X-CSRF-Token':csrf()},credentials:'same-origin'});
 const $=s=>document.querySelector(s);
@@ -492,7 +526,7 @@ S.user=SV.user; /* the Google account signed in on the server, or null */
 const save=()=>{try{localStorage.setItem('lugbara-v3',JSON.stringify(S))}catch(e){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
 const isDone=id=>S.done[id.split(':')[0]].includes(id);
-const enrolled=cid=>S.enrolled.includes(cid);
+const enrolled=cid=>SV.access.levels.includes(cid); /* unlocked on the server after a confirmed payment */
 const progress=cid=>{const L=lessons(cid);return{n:L.length,dn:L.filter(l=>isDone(l.id)).length}};
 const curId=cid=>(lessons(cid).find(l=>!isDone(l.id))||{}).id;
 const canPlay=l=>enrolled(l.cid)||isFree(l);
@@ -598,7 +632,7 @@ function renderMe(){
   <div class="me"><div class="box"><h3>My courses</h3>${LV.map(id=>{const c=C[id],p=progress(id),en=enrolled(id);return `<div class="mc" style="--c:${c.c}"><span class="dot"></span><b>${esc(c.t)} <span class="note">${c.lvl}</span></b>${c.soon?`<span class="note" style="margin:0">${S.waitlist?'Waitlist':'Opens soon'}</span>`:en||id==='easy'?`<button class="link" data-go-learn="${id}">${p.dn?'Continue':en?'Start':'Start free'}</button>`:`<button class="link" data-enrol="${id}">Unlock</button>`}<span></span>${(en||id==='easy')&&!c.soon?`<div class="prog"><i style="width:${p.dn/p.n*100}%"></i></div><span class="note" style="margin:0">${p.dn}/${p.n}</span>`:''}</div>`}).join('')}</div>
   <div class="box"><h3>Certificates</h3>${S.certs.length?S.certs.map(c=>`<div class="rc"><span><b>${esc(C[c.cid].t)}</b><br><span class="note">${esc(c.id)} · ${fmtDate(c.date)}</span></span><button class="link" data-cert="${esc(c.id)}">View</button></div>`).join(''):`<p class="note">Finish a course and pass its final test at 80% to earn your first certificate.</p>`}
   <h3 style="margin-top:18px">Verify a certificate</h3><form class="vform" id="fVerify"><input id="vid" placeholder="LL-2026-XXXXX" aria-label="Certificate ID"><button class="btn ghost">Check</button></form><div id="vres" class="note"></div></div>
-  <div class="box"><h3>Payments</h3>${S.receipts.length?S.receipts.map(r=>`<div class="rc"><span><b>${esc(r.item)}</b><br><span class="note">${esc(r.net)} · ${esc(r.phone)} · ${fmtDate(r.date)} · Ref ${esc(r.ref)}</span></span><b>${ugx(r.amount)}</b></div>`).join(''):'<p class="note">No payments yet. Your first 5 lessons are free.</p>'}</div>
+  <div class="box"><h3>Payments</h3>${SV.access.pass_until?`<p class="note" style="margin:0 0 8px">All-access pass active until <b>${fmtDate(new Date(SV.access.pass_until).getTime())}</b></p>`:''}${SV.payments.length?SV.payments.map(r=>`<div class="rc"><span><b>${esc(r.item)}</b><br><span class="note">Mobile money · ${esc(r.phone)} · ${fmtDate(r.date)} · Ref ${esc(r.ref)}</span></span><b>${ugx(r.amount)}</b></div>`).join(''):'<p class="note">No payments yet. Your first 5 lessons are free.</p>'}</div>
   <div class="box"><h3>This device</h3><div class="meapp"${appUI()?'':' hidden'}><p class="note">Install Lugbara Learn on this phone or computer so it opens like an app.</p><button class="btn ghost" data-install style="margin:8px 0 6px"><svg width="20" height="20"><use href="#i-get"/></svg>Install the app</button></div><p class="note">For now your progress is saved in this browser only.</p><button class="link" data-reset>Reset my progress on this device</button></div></div>`;
 }
 function route(){
@@ -628,9 +662,9 @@ function issueCert(cid){
 }
 
 /* ---------- sheets: auth and checkout ---------- */
-const sheet=$('#sheet'),shb=$('#shb');let payT=0,payA=0,co=null;
+const sheet=$('#sheet'),shb=$('#shb');let co=null;
 function openSheet(html,wide){shb.innerHTML=html;$('#sbox').classList.toggle('widebox',!!wide);sheet.classList.add('on');const f=shb.querySelector('input:not([type=radio]),.btn');f&&f.focus()}
-function closeSheet(){sheet.classList.remove('on');clearInterval(payT);clearTimeout(payA)}
+function closeSheet(){sheet.classList.remove('on');clearTimeout(pollT)}
 /* Sign in with Google, shared with Eltech Academy. "intent" is what to do once signed in
    (the page reloads after sign-in, so it is kept in sessionStorage): enrol:<course>, cert:<course> or wait. */
 let gReady=false;
@@ -663,42 +697,61 @@ function runIntent(){
   else if(what==='cert'&&C[cid]&&!certFor(cid))issueCert(cid);
   else if(what==='wait'){S.waitlist=true;save();renderAll();toast('You are on the Fluent Lugbara waitlist')}
 }
+const WA='https://wa.me/256705636699?text=';
+const PROD=cid=>'lugbara-'+cid;
+function payPrice(){return co.plan==='pass'?PASS:C[co.cid].price}
+function payItem(){return co.plan==='pass'?'All-access pass (1 year)':C[co.cid].t}
 function checkout(cid,lead){
   if(!S.user)return auth('enrol:'+cid,lead?lead+' Sign in first, it takes a few seconds.':'Sign in to unlock. It takes a few seconds.');
-  const c=C[cid];co={cid,plan:'one'};
+  const c=C[cid],passOn=!!SV.access.pass_until,oneOk=!c.soon&&!enrolled(cid);
+  if(passOn||(!oneOk&&enrolled(cid)&&c.soon))return openSheet(`<h2>You already have access</h2><p>${passOn?`Your all-access pass is active until <b>${fmtDate(new Date(SV.access.pass_until).getTime())}</b>.`:`${esc(c.t)} is already unlocked on your account.`}</p><button class="btn wide" data-act="close">Keep learning</button>`);
+  co={cid,plan:oneOk?'one':'pass'};
+  if(!SV.payReady)return openSheet(`<h2>Unlock ${esc(c.t)}</h2><p>Mobile money checkout is paused for a moment. Message us on WhatsApp and we will unlock your course by hand.</p><a class="btn wide" href="${WA+encodeURIComponent(`Hello, I would like to unlock ${payItem()} on Lugbara Learn (${ugx(payPrice())}). My account: ${S.user.email}`)}" target="_blank" rel="noopener">Pay via WhatsApp</a>`);
   openSheet(`<h2>Unlock ${esc(c.t)}</h2>${lead?`<p class="note">${esc(lead)}</p>`:''}<form id="fPay" novalidate>
-  <div class="rad" role="radiogroup" aria-label="Plan"><label><input type="radio" name="plan" value="one" checked><span><b>${esc(c.t)}</b><br><span class="note" style="margin:0">One course, lifetime access</span></span><b>${ugx(c.price)}</b></label><label><input type="radio" name="plan" value="pass"><span><b>All-access pass</b><br><span class="note" style="margin:0">Every course for a year, Hard included when it opens</span></span><b>${ugx(PASS)}</b></label></div>
-  <div class="field" style="margin-bottom:4px">Pay with</div>
-  <div class="rad" role="radiogroup" aria-label="Network"><label><input type="radio" name="net" value="MTN MoMo"><span>MTN Mobile Money</span><span class="net mtn">MoMo</span></label><label><input type="radio" name="net" value="Airtel Money"><span>Airtel Money</span><span class="net air">Airtel</span></label></div>
-  <label class="field">Mobile money number<div class="ph"><span>+256</span><input id="phone" inputmode="tel" autocomplete="tel-national" placeholder="772 123 456"></div><small id="phint">We will send a payment prompt to this phone.</small></label>
-  <div class="err" id="err"></div><button class="btn wide" id="payBtn">Pay ${ugx(c.price)}</button></form><p class="note">Demo checkout: no money moves. In the live product a payment partner sends the prompt and confirms it.</p>`);
+  <div class="rad" role="radiogroup" aria-label="Plan">${oneOk?`<label><input type="radio" name="plan" value="one" checked><span><b>${esc(c.t)}</b><br><span class="note" style="margin:0">One course, lifetime access</span></span><b>${ugx(c.price)}</b></label>`:''}<label><input type="radio" name="plan" value="pass"${oneOk?'':' checked'}><span><b>All-access pass</b><br><span class="note" style="margin:0">Every course for a year, Hard included when it opens</span></span><b>${ugx(PASS)}</b></label></div>
+  <label class="field">Your MTN or Airtel number<div class="ph"><span>+256</span><input id="phone" inputmode="tel" autocomplete="tel-national" placeholder="772 123 456"></div><small id="phint">We send a payment prompt to this phone.</small></label>
+  <div class="err" id="err" role="status"></div><button class="btn wide" id="payBtn">Pay ${ugx(payPrice())}</button></form>
+  <ol class="howpay"><li><b>Enter your number</b><span>MTN MoMo or Airtel Money</span></li><li><b>Approve on your phone</b><span>Type your PIN in the prompt</span></li><li><b>Unlocked straight away</b><span>Receipt sent to your email</span></li></ol>
+  <p class="note" style="text-align:center">${ico('i-lock')} Secure payment by Marz Pay, the same as Eltech Academy. We never see your PIN.</p>`);
 }
-function payWait(amount,net,phone){
-  let t=60;co.amount=amount;co.net=net;co.phone=phone.replace(/\D/g,'');
-  openSheet(`<div class="wait"><svg class="phone" viewBox="0 0 120 200" aria-hidden="true"><rect x="10" y="4" width="100" height="192" rx="18" fill="var(--ink)"/><rect x="18" y="20" width="84" height="150" rx="6" fill="var(--bg)"/><rect x="26" y="60" width="68" height="62" rx="8" fill="${net==='MTN MoMo'?'#ffcb05':'#e40000'}" class="spin"/><text x="60" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="${net==='MTN MoMo'?'#1a1a1a':'#fff'}">Enter PIN</text><text x="60" y="106" text-anchor="middle" font-size="13" font-weight="800" fill="${net==='MTN MoMo'?'#1a1a1a':'#fff'}">* * * *</text></svg><h2 style="margin:0">Check your phone</h2><p>Approve <b>${ugx(amount)}</b> to <b>LUGBARA LEARN</b> on <b>+256 ${esc(phone)}</b> with your ${esc(net)} PIN.</p><p class="note">Waiting for approval… <b id="cd">60</b>s</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="approve">I approved it</button><button class="btn ghost" data-act="cancel-pay">Cancel</button></div><p class="note">Demo: approves on its own after 5 seconds.</p></div>`);
-  payT=setInterval(()=>{t--;const e=$('#cd');if(e)e.textContent=t;if(t<=0){clearInterval(payT);clearTimeout(payA);openSheet(`<h2>Payment timed out</h2><p>The prompt expired before it was approved. Nothing was charged.</p><button class="btn wide" data-act="retry-pay">Try again</button>`)}},1000);
-  payA=setTimeout(()=>approve(amount,net,co.phone),5000);
+let pollT=0;
+function payWait(msg,id){
+  openSheet(`<div class="wait"><svg class="phone" viewBox="0 0 120 200" aria-hidden="true"><rect x="10" y="4" width="100" height="192" rx="18" fill="var(--ink)"/><rect x="18" y="20" width="84" height="150" rx="6" fill="var(--bg)"/><rect x="26" y="60" width="68" height="62" rx="8" fill="#ffb400" class="spin"/><text x="60" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#2a1c00">Enter PIN</text><text x="60" y="106" text-anchor="middle" font-size="13" font-weight="800" fill="#2a1c00">* * * *</text></svg><h2 style="margin:0">Check your phone</h2><p>${esc(msg)}</p><p class="note" id="payHint">Waiting for confirmation… This usually takes under a minute.</p></div>`);
+  const started=Date.now();
+  const poll=()=>fetch('../academy/api/pay-status.php?id='+encodeURIComponent(id),{credentials:'same-origin'}).then(r=>r.json()).then(d=>{
+    if(d.status==='completed')return paid();
+    if(d.status==='failed')return openSheet(`<h2>Payment not completed</h2><p>The payment was declined or the prompt expired. Nothing was charged.</p><button class="btn wide" data-act="retry-pay">Try again</button><p class="note">Problems paying? <a href="${WA+encodeURIComponent('Hello, I need help paying for Lugbara Learn. My account: '+S.user.email)}" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>`);
+    next()}).catch(next);
+  const next=()=>{const w=Date.now()-started,h=$('#payHint');
+    if(w>90000&&h)h.textContent='Taking longer than usual. If you approved the payment, your course unlocks by itself. You can close this window.';
+    if(w<5*60000&&sheet.classList.contains('on'))pollT=setTimeout(poll,4000)};
+  pollT=setTimeout(poll,6000);
 }
-function approve(amount,net,phone){
-  clearInterval(payT);clearTimeout(payA);
-  const c=C[co.cid],pass=co.plan==='pass',item=pass?'All-access pass (1 year)':c.t;
-  const ref='MP'+Date.now().toString().slice(-8);
-  if(pass){S.enrolled=[...new Set([...S.enrolled,'easy','medium','hard'])];S.waitlist=true}else if(!enrolled(co.cid))S.enrolled.push(co.cid);
-  S.receipts.unshift({item,amount,net,phone:'+256 '+phone.replace(/\d(?=\d{3})/g,'•'),date:Date.now(),ref});save();renderAll();
-  openSheet(`<div class="done" style="padding:0"><svg viewBox="0 0 120 90" style="width:120px" aria-hidden="true"><circle cx="60" cy="45" r="40" fill="var(--ok)"/><path d="m40 46 13 13 27-28" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 style="margin:8px 0 0">Unlocked!</h2></div><div class="rcpt"><div><span>Item</span><b>${esc(item)}</b></div><div><span>Amount</span><b>${ugx(amount)}</b></div><div><span>Paid with</span><b>${esc(net)}</b></div><div><span>Reference</span><b>${ref}</b></div><div><span>Date</span><b>${fmtDate(Date.now())}</b></div></div><p class="note">A receipt was sent to ${esc(S.user.email)}.</p><button class="btn wide" data-act="start-course">Start ${esc(c.soon?C.medium.t:c.t)}</button>`);
+function paid(){
+  const pass=co.plan==='pass',c=C[co.cid];
+  SV.access.levels=[...new Set([...SV.access.levels,...(pass?['easy','medium','hard']:[co.cid])])];
+  if(pass){const u=new Date();u.setFullYear(u.getFullYear()+1);SV.access.pass_until=u.toISOString().slice(0,10)}
+  SV.payments.unshift({item:payItem(),amount:payPrice(),phone:'',ref:'',date:Date.now()});
+  renderAll();
+  openSheet(`<div class="done" style="padding:0"><svg viewBox="0 0 120 90" style="width:120px" aria-hidden="true"><circle cx="60" cy="45" r="40" fill="var(--ok)"/><path d="m40 46 13 13 27-28" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 style="margin:8px 0 0">Unlocked!</h2></div><div class="rcpt"><div><span>Item</span><b>${esc(payItem())}</b></div><div><span>Amount</span><b>${ugx(payPrice())}</b></div><div><span>Paid with</span><b>Mobile money</b></div><div><span>Date</span><b>${fmtDate(Date.now())}</b></div></div><p class="note">A receipt was sent to ${esc(S.user.email)}.</p><button class="btn wide" data-act="start-course">Start ${esc(c.soon?C.medium.t:c.t)}</button>`);
 }
 shb.addEventListener('input',e=>{
   if(e.target.id==='phone'){const v=e.target.value.replace(/\D/g,'').replace(/^0/,'').slice(0,9);e.target.value=v.replace(/(\d{3})(?=\d)/g,'$1 ');const p=v.slice(0,2),h=$('#phint');
     const net=['76','77','78','39'].includes(p)?'MTN MoMo':['70','74','75'].includes(p)?'Airtel Money':'';
-    if(net){h.textContent='Looks like an '+(net==='MTN MoMo'?'MTN':'Airtel')+' number.';const r=shb.querySelector(`input[name=net][value="${net}"]`);if(r&&!shb.querySelector('input[name=net]:checked'))r.checked=true}else h.textContent='We will send a payment prompt to this phone.'}
-  if(e.target.name==='plan'){co.plan=e.target.value;$('#payBtn').textContent='Pay '+ugx(co.plan==='pass'?PASS:C[co.cid].price)}
+    h.textContent=net?'Looks like an '+(net==='MTN MoMo'?'MTN Mobile Money':'Airtel Money')+' number.':'We send a payment prompt to this phone.'}
+  if(e.target.name==='plan'){co.plan=e.target.value;$('#payBtn').textContent='Pay '+ugx(payPrice())}
 });
 shb.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,err=$('#err');
-  if(f.id==='fPay'){const net=(shb.querySelector('input[name=net]:checked')||{}).value,phone=$('#phone').value.replace(/\D/g,'');
-    if(!net){err.textContent='Choose MTN Mobile Money or Airtel Money.';return}
+  if(f.id==='fPay'){const phone=$('#phone').value.replace(/\D/g,''),btn=$('#payBtn');
     if(!/^7\d{8}$/.test(phone)){err.textContent='Enter a 9-digit Ugandan mobile number, e.g. 772 123 456.';return}
-    payWait(co.plan==='pass'?PASS:C[co.cid].price,net,$('#phone').value)}
+    const fd=new FormData();fd.append('course',co.plan==='pass'?'lugbara-pass':PROD(co.cid));fd.append('phone','0'+phone);
+    btn.disabled=true;err.textContent='Sending the payment request…';
+    post('../academy/api/pay-start.php',fd).then(r=>r.json()).then(d=>{
+      if(d.ok)return payWait(d.message,d.payment);
+      err.textContent=d.message||'We could not start the payment. Please try again.';btn.disabled=false;
+      if(/already have/i.test(d.message||''))setTimeout(()=>location.reload(),1200);
+    }).catch(()=>{err.textContent='No connection. Check your internet and try again.';btn.disabled=false})}
   else if(f.id==='fVerify'){}
 });
 sheet.addEventListener('click',e=>{
@@ -707,8 +760,7 @@ sheet.addEventListener('click',e=>{
   if(cp){navigator.clipboard?.writeText(cp.dataset.copy).then(()=>toast('Certificate ID copied'),()=>toast('Copy blocked here: '+cp.dataset.copy));return}
   if(!a)return;const act=a.dataset.act;
   if(act==='close')closeSheet();
-  if(act==='approve')approve(co.amount,co.net,co.phone);
-  if(act==='cancel-pay'||act==='retry-pay'){clearInterval(payT);clearTimeout(payA);checkout(co.cid)}
+  if(act==='retry-pay'){clearTimeout(pollT);checkout(co.cid)}
   if(act==='testout'){closeSheet();skipUnit(a.dataset.cid,+a.dataset.ui)}
   if(act==='unlock-easy')checkout('easy');
   if(act==='start-course'){closeSheet();goLearn(C[co.cid].soon?'medium':co.cid)}

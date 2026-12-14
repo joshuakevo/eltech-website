@@ -13,6 +13,7 @@ if (!is_admin($user)) {
 }
 $pdo = db();
 $catalog = course_catalog();
+$products = $catalog + lugbara_products(); // everything that can be paid for
 $liveCourses = array_filter($catalog, fn ($c) => $c['status'] === 'live');
 
 $emailed = false;
@@ -66,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('DELETE FROM academy_access WHERE user_id = ? AND course = ?')
             ->execute([(int) $_POST['user_id'], (string) $_POST['course']]);
         flash('Access removed.');
-    } elseif ($action === 'price' && isset($catalog[$_POST['course'] ?? ''])) {
+    } elseif ($action === 'price' && isset($products[$_POST['course'] ?? ''])) {
         $price = (int) preg_replace('/\D/', '', (string) ($_POST['price'] ?? ''));
         if ($price < 1000 || $price > 10000000) {
             flash('Please enter a price between UGX 1,000 and UGX 10,000,000.');
@@ -75,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'INSERT INTO academy_prices (course, price, updated_by, updated_at) VALUES (?, ?, ?, NOW())
                  ON DUPLICATE KEY UPDATE price = VALUES(price), updated_by = VALUES(updated_by), updated_at = NOW()'
             )->execute([$_POST['course'], $price, $user['email']]);
-            flash('Price for "' . $catalog[$_POST['course']]['title'] . '" is now UGX ' . number_format($price) . '.');
+            flash('Price for "' . $products[$_POST['course']]['title'] . '" is now UGX ' . number_format($price) . '.');
         }
     } elseif ($action === 'dismiss') {
         $pdo->prepare('UPDATE academy_access_requests SET handled = 1 WHERE id = ?')->execute([(int) $_POST['id']]);
@@ -354,9 +355,9 @@ page_start('Admin', $user);
 
 <?php elseif ($tab === 'prices'):
     $prices = course_prices(); ?>
-    <p class="muted">Full-course prices in UGX. The first lessons stay free. Changes apply straight away to new payments and to the Learn AI page.</p>
+    <p class="muted">Full-course prices in UGX. The first lessons stay free. Changes apply straight away to new payments, the Learn AI page and Lugbara Learn.</p>
     <div class="price-admin">
-      <?php foreach ($catalog as $slug => $c): ?>
+      <?php foreach ($products as $slug => $c): ?>
         <form method="post" class="admin-card price-row">
           <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
           <input type="hidden" name="action" value="price">
@@ -364,7 +365,7 @@ page_start('Admin', $user);
           <input type="hidden" name="course" value="<?= h($slug) ?>">
           <div>
             <strong><?= h($c['title']) ?></strong>
-            <span class="muted"><?= $c['status'] === 'live' ? 'Live' : 'Coming soon' ?></span>
+            <span class="muted"><?= isset($c['unlocks']) ? 'Lugbara Learn' : ($c['status'] === 'live' ? 'Live' : 'Coming soon') ?></span>
           </div>
           <label for="price-<?= h($slug) ?>" class="visually-hidden">Price for <?= h($c['title']) ?></label>
           <span class="price-input"><span>UGX</span><input type="text" inputmode="numeric" id="price-<?= h($slug) ?>" name="price" value="<?= number_format($prices[$slug]) ?>" required></span>
@@ -389,7 +390,7 @@ page_start('Admin', $user);
           <tr>
             <td><?= h(date('j M Y, H:i', strtotime($row['created_at']))) ?></td>
             <td><strong><?= h($row['name']) ?></strong><br><span class="muted"><?= h($row['email']) ?></span></td>
-            <td><?= h($catalog[$row['course']]['title'] ?? $row['course']) ?></td>
+            <td><?= h($products[$row['course']]['title'] ?? $row['course']) ?></td>
             <td>UGX <?= number_format((float) $row['amount']) ?></td>
             <td><?= h($row['phone']) ?></td>
             <td>

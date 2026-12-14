@@ -124,16 +124,23 @@ function finalize_payment(array $payment, string $status, string $providerTxn = 
         return; // already handled, or failed
     }
 
-    $pdo->prepare('INSERT IGNORE INTO academy_access (user_id, course, granted_by, granted_at) VALUES (?, ?, ?, NOW())')
-        ->execute([$payment['user_id'], $payment['course'], 'Marz Pay ' . $payment['reference']]);
+    // ON DUPLICATE KEY: buying the yearly Lugbara pass again starts a new year from today
+    $pdo->prepare(
+        'INSERT INTO academy_access (user_id, course, granted_by, granted_at) VALUES (?, ?, ?, NOW())
+         ON DUPLICATE KEY UPDATE granted_by = VALUES(granted_by), granted_at = NOW()'
+    )->execute([$payment['user_id'], $payment['course'], 'Marz Pay ' . $payment['reference']]);
     $pdo->prepare('UPDATE academy_access_requests SET handled = 1 WHERE user_id = ? AND course = ?')
         ->execute([$payment['user_id'], $payment['course']]);
 
     $stmt = $pdo->prepare('SELECT name, email FROM academy_users WHERE id = ?');
     $stmt->execute([$payment['user_id']]);
     $student = $stmt->fetch();
-    $title = course_catalog()[$payment['course']]['title'] ?? $payment['course'];
+    $lugbara = is_lugbara_product($payment['course']);
+    $title = (course_catalog() + lugbara_products())[$payment['course']]['title'] ?? $payment['course'];
     $amount = 'UGX ' . number_format((float) $payment['amount']);
+    $link = $lugbara
+        ? 'https://eltech-systems.com/lugbara/#learn'
+        : 'https://eltech-systems.com/academy/course.php?c=' . $payment['course'];
 
     notify_admin(
         "Payment received: $amount for $title",
@@ -145,6 +152,6 @@ function finalize_payment(array $payment, string $status, string $providerTxn = 
         $student['email'],
         "Your course is unlocked: $title",
         "Hi {$student['name']},\n\nThank you! We received your payment of $amount and \"$title\" is now fully unlocked.\n\n"
-        . 'Continue here: https://eltech-systems.com/academy/course.php?c=' . $payment['course'] . "\n\nEltech Academy"
+        . 'Continue here: ' . $link . "\n\n" . ($lugbara ? 'Lugbara Learn' : 'Eltech Academy')
     );
 }

@@ -23,5 +23,7 @@ if ($status === 'pending' && !$recentlyChecked && strtotime($payment['created_at
 json_out([
     'ok' => true,
     'status' => $status,
-    'course_url' => 'course.php?c=' . rawurlencode($payment['course']),
+    'course_url' => is_lugbara_product($payment['course'])
+        ? '/lugbara/#learn'
+        : 'course.php?c=' . rawurlencode($payment['course']),
 ]);

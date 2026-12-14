@@ -1,6 +1,7 @@
 <?php
 /**
  * Starts a mobile money payment: Marz Pay sends a PIN prompt to the student's phone.
+ * Used by the AI courses and by Lugbara Learn (products named lugbara-*).
  */
 require dirname(__DIR__) . '/lib/bootstrap.php';
 
@@ -12,11 +13,13 @@ if (!marzpay_configured()) {
     json_out(['ok' => false, 'message' => 'Mobile money payments are not available right now. Please contact us on WhatsApp.'], 503);
 }
 
-$course = load_course((string) ($_POST['course'] ?? ''));
+$slug = (string) ($_POST['course'] ?? '');
+$lugbara = is_lugbara_product($slug);
+$course = $lugbara ? lugbara_product($slug) : load_course($slug);
 if (!$course || empty($course['price'])) {
     json_out(['ok' => false, 'message' => 'Course not found.'], 404);
 }
-if (has_access($userId, $course['slug'])) {
+if ($lugbara ? lugbara_already_has($userId, $slug) : has_access($userId, $course['slug'])) {
     json_out(['ok' => false, 'message' => 'You already have the full course.'], 409);
 }
 
@@ -45,7 +48,7 @@ $paymentId = (int) $pdo->lastInsertId();
     'phone_number' => $phone,
     'reference' => $reference,
     'country' => 'UG',
-    'description' => mb_substr('Eltech Academy: ' . $course['title'], 0, 255),
+    'description' => mb_substr(($lugbara ? 'Lugbara Learn: ' : 'Eltech Academy: ') . $course['title'], 0, 255),
     'callback_url' => 'https://eltech-systems.com/academy/api/marzpay-callback.php',
     'metadata' => [['course' => $course['slug']], ['student' => $user['email'], 'isPII' => true]],
 ]);
