@@ -179,7 +179,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <path d="M560 340 q40 -50 110 -55 t120 -40 t70 -60" stroke="#ffe08a" stroke-width="6" fill="none" stroke-dasharray="2 14" stroke-linecap="round"/>
 <g fill="#fff"><circle cx="670" cy="285" r="9"/><circle cx="790" cy="245" r="9"/><circle cx="860" cy="185" r="11"/></g>
 </svg>
-<div class="in"><div class="cap"><h1>Learn Lugbara, one hill at a time</h1><p>Three levels of short lessons, games and a certificate at the top. Your first 5 lessons are free. After that, unlock the rest with MTN MoMo or Airtel Money.</p><div class="row"><a class="btn" href="#learn" id="heroStart">Start free</a><button class="btn ghost" id="heroPlace">Find my level</button></div></div></div>
+<div class="in"><div class="cap"><h1>Learn Lugbara, one hill at a time</h1><p>Three levels of short lessons, games and a certificate at the top. Start with your first greeting today.</p><div class="row"><a class="btn" href="#learn" id="heroStart">Start learning</a><button class="btn ghost" id="heroPlace">Find my level</button></div></div></div>
 </div>
 <div class="band"><div class="in">
 <div class="sh2"><h2>Courses</h2><span class="note" style="margin:0">Already speak some Lugbara? Take the 2-minute placement test and skip ahead.</span></div>
@@ -189,14 +189,14 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <div class="sh2"><h2>How it works</h2></div>
 <ol class="steps">
 <li style="--c:#e6a100"><b>Sign in with Google</b><span>One tap with your Google account, the same one you use for Eltech Academy. Your lessons, XP and certificates are saved to it.</span></li>
-<li style="--c:#e6a100"><b>Take 5 lessons free</b><span>Greetings and numbers, with short scenes, word puzzles and games. No payment needed.</span></li>
-<li style="--c:#d2471f"><b>Unlock with mobile money</b><span>Pay for one course or the all-access pass. Approve the prompt on your phone with your PIN.</span></li>
+<li style="--c:#e6a100"><b>Start with greetings</b><span>Short scenes, word puzzles and games teach you to greet people and count to ten.</span></li>
+<li style="--c:#d2471f"><b>Climb at your own pace</b><span>Test out of what you already know, practise with games and keep a daily streak.</span></li>
 <li style="--c:#0b6b62"><b>Earn your certificate</b><span>Pass the final test at 80% and get a certificate with an ID anyone can verify.</span></li>
 </ol>
 </div></div>
 <div class="band certband"><div><h2 style="font-size:clamp(28px,3.4vw,36px)">A certificate employers can check</h2><p class="note" style="font-size:16px">Every certificate carries your name, level, date and a unique ID. Share it on WhatsApp or LinkedIn; anyone can confirm it on the verify page.</p><button class="btn dark" id="certPreview" style="margin-top:12px">Preview a certificate</button></div><div id="certSample"></div></div>
 <div class="band appband" id="appBand" hidden><div><h2>Put Lugbara on your home screen</h2><p>Install Lugbara Learn as an app. It opens straight to your lessons, full screen, with no browser bars and no app store.</p><ul><li><svg><use href="#i-check"/></svg>One tap from your home screen</li><li><svg><use href="#i-check"/></svg>Tiny download, under 100 KB</li><li><svg><use href="#i-check"/></svg>Signs in with the same Google account</li></ul><button class="btn" data-install><svg width="20" height="20"><use href="#i-get"/></svg>Install the app</button></div><div class="aphone" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="papp"><img src="icons/icon-192.png" alt="">Lugbara</span><i></i><i></i><i></i><i></i></div></div>
-<div class="band foot"><div class="in">Lugbara Learn demo build. Words follow the Ayivu standard taught in schools and still need checking by native speakers. Payments are real mobile money through Marz Pay, the same as Eltech Academy. Certificates are kept on this device for now.</div></div>
+<div class="band foot"><div class="in">Lugbara Learn demo build. Words follow the Ayivu standard taught in schools and still need checking by native speakers. Certificates are kept on this device for now.</div></div>
 </section>
 
 <style>
@@ -472,8 +472,8 @@ td.nt{color:var(--mut);font-size:14px}
 .cert .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;font-size:13px;text-align:left}
 .cert .row b{display:block;font-size:15px}
 .cert svg{width:64px;height:64px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:800;z-index:40;transition:transform .25s;max-width:calc(100% - 32px)}
-.toast.on{transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:800;z-index:40;transition:transform .25s,visibility .25s;visibility:hidden;max-width:calc(100% - 32px)}
+.toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sbox" id="sbox"><button class="x" data-act="close" aria-label="Close">&times;</button><div id="shb"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -566,50 +566,50 @@ const DIALOG={'easy:0-0':[['Ngoni?','How are you?'],['Ma muke','I am fine']]};
 function cardBtn(c){
   if(c.soon)return `<button class="btn ghost" data-open="${c.id}">${S.waitlist?'On the waitlist':'View course'}</button>`;
   const dn=progress(c.id).dn;
-  if(enrolled(c.id)||c.id==='easy')return `<button class="btn" data-go-learn="${c.id}">${dn?'Continue':enrolled(c.id)?'Start':'Start free'}</button>`;
+  if(enrolled(c.id)||c.id==='easy')return `<button class="btn" data-go-learn="${c.id}">${dn?'Continue':'Start'}</button>`;
   return `<button class="btn" data-enrol="${c.id}">Unlock</button>`;
 }
 function priceTxt(c){return c.price?`<span class="price">${ugx(c.price)}</span>`:'<span class="price">Free</span>'}
 function priceFoot(id){const c=C[id];
   if(c.soon)return '<span class="price">Opens soon</span>';
   if(enrolled(id))return '<span class="price">Unlocked</span>';
-  if(id==='easy')return `<span class="price" style="white-space:normal">${FREE} lessons free <small>then ${ugx(c.price)}</small></span>`;
-  return priceTxt(c)}
+  if(id==='easy')return '<span class="price">Start here</span>';
+  return `<span class="price" style="color:var(--mut)">${ico('i-lock')} Locked</span>`}
 function renderCatalog(){
   $('#ccards').innerHTML=LV.map(id=>{const c=C[id],p=progress(id),n=lessons(id).length,showP=(enrolled(id)||id==='easy')&&!c.soon&&p.dn;return `<article class="cc" style="--c:${c.c}"><div class="hd">${hill()}<span class="lv">${c.lvl}</span><h3>${esc(c.t)}</h3></div><div class="bd"><p style="margin:0">${esc(c.sub)}</p><div class="meta"><span>${c.units.length} units</span><span>${n} lessons</span><span>${c.hours}</span><span>Certificate</span></div><ul>${c.learn.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${showP?`<div class="prog"><i style="width:${p.dn/p.n*100}%"></i></div><span class="note" style="margin:0">${p.dn} of ${p.n} lessons done</span>`:''}<div class="ft">${priceFoot(id)}<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-open="${id}">Details</button>${cardBtn(c)}</span></div></div></article>`}).join('');
   $('#certSample').innerHTML=certHTML({name:S.user?S.user.name:'Achaa Grace',cid:'easy',id:'LL-2026-SAMPL',date:Date.now()},true);
 }
 function renderCourse(cid){
   const c=C[cid],L=lessons(cid),p=progress(cid),en=enrolled(cid);
-  const buy=c.soon?`<div class="price">Opens soon</div><p class="note">Join the waitlist and we will email you when the first unit is ready. Included in the all-access pass.</p><button class="btn wide" data-wait style="margin-top:12px">${S.waitlist?'You are on the waitlist':'Join the waitlist'}</button>`
+  const buy=c.soon?`<div class="price">Opens soon</div><p class="note">Join the waitlist and we will email you when the first unit is ready.</p><button class="btn wide" data-wait style="margin-top:12px">${S.waitlist?'You are on the waitlist':'Join the waitlist'}</button>`
    :en?`<div class="price">Unlocked</div><div class="prog" style="margin:10px 0 6px;--c:${c.c}"><i style="width:${p.dn/p.n*100}%"></i></div><p class="note">${p.dn} of ${p.n} lessons done</p><button class="btn wide" data-go-learn="${cid}" style="margin-top:12px">${p.dn?'Continue learning':'Start course'}</button>`
-   :cid==='easy'?`<div class="price">First ${FREE} lessons free</div><p class="note">Then ${ugx(c.price)} once for all ${L.length} lessons, the final test and the certificate.</p><button class="btn wide" data-go-learn="easy" style="margin-top:12px">${p.dn?'Continue learning':'Start free'}</button><button class="btn ghost wide" data-enrol="easy" style="margin-top:12px">Unlock everything now</button>`
-   :`${priceTxt(c)} <span class="note">one-time, lifetime access</span><button class="btn wide" data-enrol="${cid}" style="margin-top:14px">Unlock now</button><p class="note">Or get every course with the all-access pass for ${ugx(PASS)} a year. Pay with MTN MoMo or Airtel Money.</p>`;
+   :cid==='easy'?`<div class="price">${p.dn?'Keep climbing':'Start today'}</div><p class="note">Begin with greetings and numbers, then climb through family, the market, colours and days to your certificate.</p><button class="btn wide" data-go-learn="easy" style="margin-top:12px">${p.dn?'Continue learning':'Start learning'}</button>`
+   :`<div class="price">${ico('i-lock')} Locked</div><p class="note">Unlock all ${L.length} lessons, the final test and the certificate.</p><button class="btn wide" data-enrol="${cid}" style="margin-top:14px">Unlock course</button>`;
   $('#v-course').innerHTML=`<div class="chero band" style="--c:${c.c}"><div class="in"><div><a class="back" href="#courses">&larr; All courses</a><div style="margin-top:14px"><span class="badge" style="--c:rgba(0,0,0,.22)">${c.lvl}</span></div><h1>${esc(c.t)}</h1><p>${esc(c.sub)}</p><div class="meta"><span>${c.units.length} units</span><span>${L.length} lessons</span><span>${c.hours}</span><span>Certificate of completion</span><span>Games included</span></div></div><div class="buy">${buy}<ul><li>${ico('i-check')}Short lessons with word puzzles and games</li><li>${ico('i-check')}Test out of units you already know</li><li>${ico('i-check')}Final test and verifiable certificate</li></ul></div></div></div>
-  <div class="band"><div class="in twocol"><div><h2 style="font-size:30px;margin-bottom:12px">Curriculum</h2>${c.units.map((u,ui)=>`<details class="unitd" ${ui===0?'open':''}><summary><span>Unit ${ui+1}: ${esc(u.t)}</span><span class="note" style="margin:0">${u.L.length} lessons</span></summary><ol>${u.L.map((l,li)=>{const id=cid+':'+ui+'-'+li,free=!en&&isFree({cid,ui,li});return `<li><span>${esc(l[0])}</span>${isDone(id)?`<span class="tag ok">${ico('i-check',12)}Done</span>`:free?'<span class="tag free">Free</span>':!en?`<span class="tag lk">${ico('i-lock',12)}${c.soon?'Soon':'Locked'}</span>`:''}</li>`}).join('')}</ol></details>`).join('')}</div><div><h2 style="font-size:30px;margin-bottom:12px">What you will learn</h2><ul class="learnlist">${c.learn.map(x=>`<li>${ico('i-check')}<span>${esc(x)}</span></li>`).join('')}</ul><h3 style="font-size:22px;margin:22px 0 10px">Your certificate</h3>${certHTML({name:S.user?S.user.name:'Your name',cid,id:'LL-2026-SAMPL',date:Date.now()},true)}</div></div></div>`;
+  <div class="band"><div class="in twocol"><div><h2 style="font-size:30px;margin-bottom:12px">Curriculum</h2>${c.units.map((u,ui)=>`<details class="unitd" ${ui===0?'open':''}><summary><span>Unit ${ui+1}: ${esc(u.t)}</span><span class="note" style="margin:0">${u.L.length} lessons</span></summary><ol>${u.L.map((l,li)=>{const id=cid+':'+ui+'-'+li,free=!en&&isFree({cid,ui,li});return `<li><span>${esc(l[0])}</span>${isDone(id)?`<span class="tag ok">${ico('i-check',12)}Done</span>`:free?'':!en?`<span class="tag lk">${ico('i-lock',12)}${c.soon?'Soon':'Locked'}</span>`:''}</li>`}).join('')}</ol></details>`).join('')}</div><div><h2 style="font-size:30px;margin-bottom:12px">What you will learn</h2><ul class="learnlist">${c.learn.map(x=>`<li>${ico('i-check')}<span>${esc(x)}</span></li>`).join('')}</ul><h3 style="font-size:22px;margin:22px 0 10px">Your certificate</h3>${certHTML({name:S.user?S.user.name:'Your name',cid,id:'LL-2026-SAMPL',date:Date.now()},true)}</div></div></div>`;
 }
 function stopHTML(l,num,cur,c){
   const dn=isDone(l.id),play=canPlay(l)&&!c.soon,isCur=l.id===cur&&play;
   const st=dn?'done':isCur?'cur':play?'later':'lock';
   const ws=l.k?wordsFor(l.k):[],free=isFree(l)&&!enrolled('easy');
   const pin=st==='done'?ico('i-check',24):st==='lock'?ico('i-lock',20):num;
-  const tag={done:`<span class="tag ok">${ico('i-check',12)}Done</span>`,cur:'<span class="tag next">Up next</span>',later:free?'<span class="tag free">Free</span>':'',lock:`<span class="tag lk">${ico('i-lock',12)}${c.soon?'Opens soon':'Locked'}</span>`}[st];
-  const meta=`<span class="meta2">Lesson ${num}${ws.length?` · ${ws.length} words`:''} · +10 XP${free&&st==='cur'?' · Free':''}${dn?' · tap to practise again':''}</span>`;
+  const tag={done:`<span class="tag ok">${ico('i-check',12)}Done</span>`,cur:'<span class="tag next">Up next</span>',later:'',lock:`<span class="tag lk">${ico('i-lock',12)}${c.soon?'Opens soon':'Locked'}</span>`}[st];
+  const meta=`<span class="meta2">Lesson ${num}${ws.length?` · ${ws.length} words`:''} · +10 XP${dn?' · tap to practise again':''}</span>`;
   const hook=isCur&&HOOK[l.id]?`<p class="hook">${esc(HOOK[l.id])}</p>`:'';
   const peek=ws.length&&(dn||isCur)?`<span class="peek">${ws.slice(0,5).map(w=>`<span>${esc(show(w.l))}</span>`).join('')}</span>`:'';
   return `<li class="stop ${st}"><span class="pin">${pin}</span><button class="card" data-lesson="${l.id}" aria-label="${esc(l.t)}${st==='lock'?' (locked)':st==='done'?' (done)':''}"><span class="t"><h3>${esc(l.t)}</h3>${tag}</span>${meta}${hook}${peek}${isCur?'<span class="btn go">Start lesson</span>':''}</button></li>`;
 }
 function paywallStop(){
   const left=lessons('easy').length-FREE;
-  return `<li class="stop pay"><span class="pin">${ico('i-lock',22)}</span><div class="paycard"><span class="tag free" style="justify-self:start">End of the free trail</span><h3>Unlock the other ${left} Starter lessons</h3><p class="note" style="margin:0">Your first ${FREE} lessons are free. Pay once with mobile money to keep climbing: family, the market, colours and days, then the final test and your certificate.</p><div class="nets"><span class="net mtn">MTN MoMo</span><span class="net air">Airtel Money</span></div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn" data-enrol="easy">Unlock for ${ugx(C.easy.price)}</button><span class="note" style="margin:0">or every course for ${ugx(PASS)} a year</span></div></div></li>`;
+  return `<li class="stop pay"><span class="pin">${ico('i-lock',22)}</span><div class="paycard"><span class="tag free" style="justify-self:start">The next hill</span><h3>${left} more Starter lessons ahead</h3><p class="note" style="margin:0">Family, the market, colours and days, then the final test and your certificate.</p><div><button class="btn" data-enrol="easy">Keep climbing</button></div></div></li>`;
 }
 function renderLearn(){
   const cid=S.active,c=C[cid],cur=curId(cid),en=enrolled(cid),p=progress(cid),L=lessons(cid);
   $('#cswitch').innerHTML=LV.map(id=>{const k=C[id],pp=progress(id),lk=!enrolled(id)&&id!=='easy';
-    const sub=k.soon?`${ico('i-lock')}Opens soon`:enrolled(id)?`${pp.dn} of ${pp.n} lessons done`:id==='easy'?`${freeDone()} of ${FREE} free lessons done`:`${ico('i-lock')}Locked · ${ugx(k.price)}`;
+    const sub=k.soon?`${ico('i-lock')}Opens soon`:enrolled(id)?`${pp.dn} of ${pp.n} lessons done`:id==='easy'?`${pp.dn} of ${pp.n} lessons done`:`${ico('i-lock')}Locked`;
     return `<button class="cs ${id===cid?'on':''} ${lk?'locked':''}" style="--c:${k.c}" data-course="${id}"><i></i><b>${esc(k.t)}</b><small>${sub}</small></button>`}).join('');
   $('#gateBox').innerHTML=c.soon?`<div class="gate" style="--c:${c.c}"><div><b>${ico('i-lock')} Fluent Lugbara is not open yet.</b><div class="note" style="margin:0">Units are being written and recorded by native speakers.</div></div><button class="btn" data-wait>${S.waitlist?'On the waitlist':'Join the waitlist'}</button></div>`
-   :!en&&cid!=='easy'?`<div class="gate" style="--c:${c.c}"><div><b>${ico('i-lock')} ${esc(c.t)} is locked.</b><div class="note" style="margin:0">Have a look around. Unlock all ${p.n} lessons, the final test and the certificate with MTN MoMo or Airtel Money.</div></div><button class="btn" data-enrol="${cid}">Unlock, ${ugx(c.price)}</button></div>`:'';
+   :!en&&cid!=='easy'?`<div class="gate" style="--c:${c.c}"><div><b>${ico('i-lock')} ${esc(c.t)} is locked.</b><div class="note" style="margin:0">Have a look around. Unlock it to take all ${p.n} lessons, the final test and the certificate.</div></div><button class="btn" data-enrol="${cid}">Unlock course</button></div>`:'';
   let html='',num=0;
   c.units.forEach((u,ui)=>{
     const UL=L.filter(l=>l.ui===ui),dn=UL.filter(l=>isDone(l.id)).length,playable=!c.soon&&UL.every(canPlay);
@@ -641,10 +641,10 @@ function renderGames(){
 function renderMe(){
   if(!S.user){$('#meIn').innerHTML=`<div class="vh"><h1>Your account</h1><p>Sign in with your Google account to save progress, enrol in courses and keep your certificates.</p></div><button class="btn" data-auth style="margin-top:18px">Sign in with Google</button>`;return}
   $('#meIn').innerHTML=`<div class="vh" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><h1>${esc(S.user.name)}</h1><p>${esc(S.user.email)} · ${S.xp} XP · ${S.streak} day streak</p></div><button class="btn ghost" data-signout>Sign out</button></div>
-  <div class="me"><div class="box"><h3>My courses</h3>${LV.map(id=>{const c=C[id],p=progress(id),en=enrolled(id);return `<div class="mc" style="--c:${c.c}"><span class="dot"></span><b>${esc(c.t)} <span class="note">${c.lvl}</span></b>${c.soon?`<span class="note" style="margin:0">${S.waitlist?'Waitlist':'Opens soon'}</span>`:en||id==='easy'?`<button class="link" data-go-learn="${id}">${p.dn?'Continue':en?'Start':'Start free'}</button>`:`<button class="link" data-enrol="${id}">Unlock</button>`}<span></span>${(en||id==='easy')&&!c.soon?`<div class="prog"><i style="width:${p.dn/p.n*100}%"></i></div><span class="note" style="margin:0">${p.dn}/${p.n}</span>`:''}</div>`}).join('')}</div>
+  <div class="me"><div class="box"><h3>My courses</h3>${LV.map(id=>{const c=C[id],p=progress(id),en=enrolled(id);return `<div class="mc" style="--c:${c.c}"><span class="dot"></span><b>${esc(c.t)} <span class="note">${c.lvl}</span></b>${c.soon?`<span class="note" style="margin:0">${S.waitlist?'Waitlist':'Opens soon'}</span>`:en||id==='easy'?`<button class="link" data-go-learn="${id}">${p.dn?'Continue':'Start'}</button>`:`<button class="link" data-enrol="${id}">Unlock</button>`}<span></span>${(en||id==='easy')&&!c.soon?`<div class="prog"><i style="width:${p.dn/p.n*100}%"></i></div><span class="note" style="margin:0">${p.dn}/${p.n}</span>`:''}</div>`}).join('')}</div>
   <div class="box"><h3>Certificates</h3>${S.certs.length?S.certs.map(c=>`<div class="rc"><span><b>${esc(C[c.cid].t)}</b><br><span class="note">${esc(c.id)} · ${fmtDate(c.date)}</span></span><button class="link" data-cert="${esc(c.id)}">View</button></div>`).join(''):`<p class="note">Finish a course and pass its final test at 80% to earn your first certificate.</p>`}
   <h3 style="margin-top:18px">Verify a certificate</h3><form class="vform" id="fVerify"><input id="vid" placeholder="LL-2026-XXXXX" aria-label="Certificate ID"><button class="btn ghost">Check</button></form><div id="vres" class="note"></div></div>
-  <div class="box"><h3>Payments</h3>${SV.access.pass_until?`<p class="note" style="margin:0 0 8px">All-access pass active until <b>${fmtDate(new Date(SV.access.pass_until).getTime())}</b></p>`:''}${SV.payments.length?SV.payments.map(r=>`<div class="rc"><span><b>${esc(r.item)}</b><br><span class="note">Mobile money · ${esc(r.phone)} · ${fmtDate(r.date)} · Ref ${esc(r.ref)}</span></span><b>${ugx(r.amount)}</b></div>`).join(''):'<p class="note">No payments yet. Your first 5 lessons are free.</p>'}</div>
+  ${SV.payments.length||SV.access.pass_until?`<div class="box"><h3>Payments</h3>${SV.access.pass_until?`<p class="note" style="margin:0 0 8px">All-access pass active until <b>${fmtDate(new Date(SV.access.pass_until).getTime())}</b></p>`:''}${SV.payments.length?SV.payments.map(r=>`<div class="rc"><span><b>${esc(r.item)}</b><br><span class="note">Mobile money · ${esc(r.phone)} · ${fmtDate(r.date)} · Ref ${esc(r.ref)}</span></span><b>${ugx(r.amount)}</b></div>`).join(''):''}</div>`:''}
   <div class="box"><h3>This device</h3><div class="meapp"${appUI()?'':' hidden'}><p class="note">Install Lugbara Learn on this phone or computer so it opens like an app.</p><button class="btn ghost" data-install style="margin:8px 0 6px"><svg width="20" height="20"><use href="#i-get"/></svg>Install the app</button></div><p class="note">For now your progress is saved in this browser only.</p><button class="link" data-reset>Reset my progress on this device</button></div></div>`;
 }
 function route(){
@@ -656,7 +656,7 @@ function route(){
   if(v==='me')renderMe();
   window.scrollTo(0,0);
 }
-function renderAll(){$('#heroStart').textContent=S.user&&LV.some(id=>progress(id).dn)?'Continue learning':'Start free';renderTop();renderCatalog();renderLearn();renderWords();renderGames();const h=location.hash.slice(1);if(h.startsWith('course-')&&C[h.slice(7)])renderCourse(h.slice(7));if(h==='me')renderMe()}
+function renderAll(){$('#heroStart').textContent=S.user&&LV.some(id=>progress(id).dn)?'Continue learning':'Start learning';renderTop();renderCatalog();renderLearn();renderWords();renderGames();const h=location.hash.slice(1);if(h.startsWith('course-')&&C[h.slice(7)])renderCourse(h.slice(7));if(h==='me')renderMe()}
 
 /* ---------- certificate ---------- */
 function certHTML(c,sample){
@@ -684,14 +684,14 @@ let gReady=false,authArgs=[];
 function intentInfo(i){
   const [what,...rest]=(i||'').split(':'),arg=rest.join(':');
   const lessonCard=id=>{const cid=id.split(':')[0],L=lessons(cid),l=L.find(x=>x.id===id);if(!l)return null;
-    return{l,html:`<div class="nextup"><span class="n">${L.indexOf(l)+1}</span><div><b>${esc(l.t)}</b><span>Lesson ${L.indexOf(l)+1} · ${esc(C[cid].units[l.ui].t)}${isFree(l)&&!enrolled(cid)?' · Free':''}</span></div></div>`}};
+    return{l,html:`<div class="nextup"><span class="n">${L.indexOf(l)+1}</span><div><b>${esc(l.t)}</b><span>Lesson ${L.indexOf(l)+1} · ${esc(C[cid].units[l.ui].t)}</span></div></div>`}};
   if(what==='start'&&C[arg]){const id=curId(arg)||lessons(arg)[0].id,c=lessonCard(id);return{title:'Sign in to start learning',next:'Your lesson opens',card:c&&c.html,wait:c?`Then we open <b>${esc(c.l.t)}</b>.`:''}}
   if(what==='lesson'){const c=lessonCard(arg);return{title:'Sign in to start this lesson',next:'Your lesson opens',card:c&&c.html,wait:c?`Then we open <b>${esc(c.l.t)}</b>.`:''}}
   if(what==='place')return{title:'Sign in to find your level',next:'The 2-minute test starts',wait:'Then your placement test starts.'};
   if(what==='skip')return{title:'Sign in to test out',next:'The quick check starts',wait:'Then we open the test-out check.'};
   if(what==='game')return{title:'Sign in to play',next:'The game starts',wait:'Then your game starts.'};
   if(what==='practice')return{title:'Sign in to practise',next:'Practice starts',wait:'Then your practice set starts.'};
-  if(what==='enrol')return{title:'Sign in to unlock',next:'Choose how to pay',wait:'Then we open the payment step.'};
+  if(what==='enrol')return{title:'Sign in to continue',next:'Unlock the course',wait:'Then we continue to the course.'};
   return{title:'Sign in to Lugbara Learn',next:'',wait:''};
 }
 /* Sign in with Google, shared with Eltech Academy. The page reloads after sign-in, so the
@@ -744,13 +744,13 @@ function signedIn(intent){if(S.user)return true;auth(intent);return false}
 function tryLesson(id){
   const cid=id.split(':')[0],l=lessons(cid).find(x=>x.id===id);if(!l)return;
   if(C[cid].soon)return toast('This course is not open yet');
-  if(!canPlay(l))return checkout(cid,cid==='easy'?`You finished your ${FREE} free lessons. Unlock the rest of Lugbara Starter to keep going.`:'');
+  if(!canPlay(l))return checkout(cid,cid==='easy'?`Unlock the rest of Lugbara Starter to keep climbing.`:'');
   if(!isDone(l.id)&&l.id!==curId(cid))return toast('Finish the lesson before this one first, or test out of the unit');
   if(!signedIn('lesson:'+id))return;
   if(location.hash!=='#learn'){S.active=cid;save();location.hash='#learn'}
   startLesson(l.id);
 }
-/* "Start free", "Start" and "Continue": open the trail and go straight into the next lesson. */
+/* "Start learning", "Start" and "Continue": open the trail and go straight into the next lesson. */
 function startCourse(cid){
   if(!signedIn('start:'+cid))return;
   goLearn(cid);
@@ -909,7 +909,7 @@ function next(){
   P.i++;if(P.i>=P.q.length)return finish();step();
 }
 function freeTrailDone(){
-  openSheet(`<div class="done" style="padding:0">${scene(tick)}<h2 style="margin-top:8px">You finished the free trail!</h2><p>You can greet people and count to ten in Lugbara. Keep climbing: family, the market, colours and days come next, then your certificate.</p></div><button class="btn wide" data-act="unlock-easy">Unlock Lugbara Starter, ${ugx(C.easy.price)}</button><p class="note">Pay once with MTN MoMo or Airtel Money. Or get every course for ${ugx(PASS)} a year.</p>`);
+  openSheet(`<div class="done" style="padding:0">${scene(tick)}<h2 style="margin-top:8px">Great climbing!</h2><p>You can greet people and count to ten in Lugbara. Family, the market, colours and days come next, then your certificate.</p></div><button class="btn wide" data-act="unlock-easy">Keep climbing</button>`);
 }
 const scene=(mark)=>`<svg viewBox="0 0 260 150" aria-hidden="true"><defs><linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#ff9b3d"/></linearGradient></defs><rect width="260" height="150" rx="24" fill="url(#dsky)"/><circle cx="130" cy="78" r="34" fill="#fff3c4"/><path d="M0 150v-40q65-34 130-6t130-8v54z" fill="#d2471f"/><path d="M0 150v-20q90-24 260 0v20z" fill="#9c3214"/>${mark}</svg>`;
 const tick='<path d="m116 78 10 10 20-22" stroke="#d2471f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -925,7 +925,7 @@ function finish(){
   S.xp+=gain;S.today+=gain;save();
   const fl=!!P.id&&!enrolled('easy')&&P.id.startsWith('easy:')&&isFree(lessons('easy').find(l=>l.id===P.id)),fd=freeDone();
   P.endAct=fl&&first&&fd>=FREE?freeTrailDone:(!S.user&&P.mode==='lesson'&&S.done.easy.length>=3)?()=>auth(null,'Nice work! Sign in with Google so you do not lose your progress.'):null;
-  ob.innerHTML=`<div class="done">${scene(tick)}<h2>${P.miss===0?'Perfect!':P.mode==='game'?'Round over!':'Lesson complete!'}</h2><p>${esc(P.title)}</p>${fl?`<p class="freerib">${fd} of ${FREE} free lessons done${fd>=FREE?'. Free trail complete!':''}</p>`:''}<div class="stats"><div class="stat"><b style="color:#d98f00">+${gain}</b><span>XP earned</span></div><div class="stat"><b style="color:var(--ok)">${acc}%</b><span>Accuracy</span></div><div class="stat"><b style="color:#0b6b62">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b><span>Time</span></div></div></div>`;
+  ob.innerHTML=`<div class="done">${scene(tick)}<h2>${P.miss===0?'Perfect!':P.mode==='game'?'Round over!':'Lesson complete!'}</h2><p>${esc(P.title)}</p><div class="stats"><div class="stat"><b style="color:#d98f00">+${gain}</b><span>XP earned</span></div><div class="stat"><b style="color:var(--ok)">${acc}%</b><span>Accuracy</span></div><div class="stat"><b style="color:#0b6b62">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b><span>Time</span></div></div></div>`;
   setFoot('','','Continue',false);
 }
 obtn.addEventListener('click',e=>{
