@@ -14,6 +14,14 @@ $server = [
 ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lugbara Learn</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffb400">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lugbara">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="csrf-token" content="<?= h(csrf_token()) ?>">
 <?php if ($clientId): ?><script src="https://accounts.google.com/gsi/client" async></script><?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -53,6 +61,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H3v2a4 4 0 0 0 4 4M17 5h4v2a4 4 0 0 1-4 4M12 13v4M8 21h8l-1-4H9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffb400"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="#ffb400" stroke-width="2.2" stroke-linecap="round"/></symbol>
 <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z" fill="#1f9d55"/><path d="M4 20 14 10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-get" viewBox="0 0 24 24"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
 </svg>
 
@@ -66,13 +75,17 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 .pills{display:flex;gap:12px;font-weight:800;align-items:center}
 .pill{display:flex;align-items:center;gap:4px;white-space:nowrap}.pill svg{width:22px;height:22px}
 .acct{border:0;background:var(--ink);color:var(--bg);border-radius:999px;min-height:40px;padding:6px 16px;font-weight:800}
+.getapp{border:2px solid var(--line);background:var(--pan);color:var(--ink);border-radius:999px;min-height:40px;padding:6px 14px 6px 10px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.getapp svg{width:20px;height:20px;color:var(--clay)}
+.getapp[hidden],.appband[hidden],.meapp[hidden]{display:none}
+@media(max-width:420px){.getapp span{display:none}.getapp{padding:6px 10px}}
 .acct.av{width:40px;height:40px;overflow:hidden;padding:0;background:var(--clay);color:#fff;font-family:"Baloo 2";font-size:18px}
 @media(max-width:720px){.logo span{display:none}.tabs{order:3;width:100%;justify-content:space-between;margin:0}.tabs a{flex:1;justify-content:center;padding:8px 4px}.pills{margin-left:auto}}
 </style>
 <header class="top">
 <a class="logo" href="#courses"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ffb400"/><path d="M3 27c6-7 10-9 15-5 4-6 9-8 19 3v3a19 19 0 0 1-34 0z" fill="#d2471f"/><path d="M12 33c3-3 6-4 8-2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Lugbara Learn</span></a>
 <nav class="tabs"><a href="#courses" data-v="courses">Courses</a><a href="#learn" data-v="learn">Learn</a><a href="#games" data-v="games">Games</a><a href="#words" data-v="words">Words</a></nav>
-<div class="pills"><span class="pill" title="Day streak"><svg><use href="#i-sun"/></svg><b id="pStreak">0</b></span><span class="pill" title="Total XP"><svg><use href="#i-bolt"/></svg><b id="pXp">0</b></span><span class="pill" title="Words learned"><svg><use href="#i-leaf"/></svg><b id="pWords">0</b></span><button class="acct" id="acct">Sign in</button></div>
+<div class="pills"><span class="pill" title="Day streak"><svg><use href="#i-sun"/></svg><b id="pStreak">0</b></span><span class="pill" title="Total XP"><svg><use href="#i-bolt"/></svg><b id="pXp">0</b></span><span class="pill" title="Words learned"><svg><use href="#i-leaf"/></svg><b id="pWords">0</b></span><button class="getapp" id="getApp" hidden title="Install the Lugbara Learn app"><svg><use href="#i-get"/></svg><span>Get app</span></button><button class="acct" id="acct">Sign in</button></div>
 </header>
 
 <style>
@@ -108,6 +121,19 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 .steps span{color:var(--mut)}
 .certband{background:var(--pan);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:center}
 @media(max-width:760px){.certband{grid-template-columns:minmax(0,1fr)}}
+.appband{background:var(--teal);color:#fff;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.appband h2{font-size:clamp(28px,3.4vw,36px)}
+.appband p{margin:10px 0 18px;font-size:17px;color:#d9f1ec}
+.appband ul{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:8px;font-weight:700}
+.appband li{display:flex;gap:10px;align-items:center}.appband li svg{width:22px;height:22px;flex:none;color:#ffd65c}
+.appband .btn{background:#ffb400}
+.aphone{justify-self:center;width:210px;aspect-ratio:9/17;border-radius:34px;background:#08443e;border:8px solid #052e2a;padding:26px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;align-content:start;box-shadow:0 24px 40px rgba(0,0,0,.25)}
+.aphone i{display:block;aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.12)}
+.aphone .papp{background:none;display:grid;justify-items:center;gap:4px;font:800 11px Nunito;color:#fff;font-style:normal}
+.aphone .papp img{width:100%;border-radius:14px;box-shadow:0 0 0 3px #ffd65c}
+@media(max-width:760px){.appband{grid-template-columns:minmax(0,1fr)}.aphone{width:170px}}
+.steps2{margin:14px 0 4px;padding-left:22px;display:grid;gap:10px}
+.steps2 b{white-space:nowrap}
 .foot{border-top:2px solid var(--line);color:var(--mut);font-size:14px}
 </style>
 <section class="view" id="v-courses">
@@ -134,13 +160,14 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <div class="band" style="padding-top:0"><div class="in">
 <div class="sh2"><h2>How it works</h2></div>
 <ol class="steps">
-<li style="--c:#e6a100"><b>Sign in with Google</b><span>One tap with your Google account, the same one you use for Eltech Academy. You can try two lessons first as a guest.</span></li>
+<li style="--c:#e6a100"><b>Sign in with Google</b><span>One tap with your Google account, the same one you use for Eltech Academy. You can try the first lessons as a guest.</span></li>
 <li style="--c:#e6a100"><b>Take 5 lessons free</b><span>Greetings and numbers, with short scenes, word puzzles and games. No payment needed.</span></li>
 <li style="--c:#d2471f"><b>Unlock with mobile money</b><span>Pay for one course or the all-access pass. Approve the prompt on your phone with your PIN.</span></li>
 <li style="--c:#0b6b62"><b>Earn your certificate</b><span>Pass the final test at 80% and get a certificate with an ID anyone can verify.</span></li>
 </ol>
 </div></div>
 <div class="band certband"><div><h2 style="font-size:clamp(28px,3.4vw,36px)">A certificate employers can check</h2><p class="note" style="font-size:16px">Every certificate carries your name, level, date and a unique ID. Share it on WhatsApp or LinkedIn; anyone can confirm it on the verify page.</p><button class="btn dark" id="certPreview" style="margin-top:12px">Preview a certificate</button></div><div id="certSample"></div></div>
+<div class="band appband" id="appBand" hidden><div><h2>Put Lugbara on your home screen</h2><p>Install Lugbara Learn as an app. It opens straight to your lessons, full screen, with no browser bars and no app store.</p><ul><li><svg><use href="#i-check"/></svg>One tap from your home screen</li><li><svg><use href="#i-check"/></svg>Tiny download, under 100 KB</li><li><svg><use href="#i-check"/></svg>Signs in with the same Google account</li></ul><button class="btn" data-install><svg width="20" height="20"><use href="#i-get"/></svg>Install the app</button></div><div class="aphone" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="papp"><img src="icons/icon-192.png" alt="">Lugbara</span><i></i><i></i><i></i><i></i></div></div>
 <div class="band foot"><div class="in">Lugbara Learn demo build. Words follow the Ayivu standard taught in schools and still need checking by native speakers. Payments, emails and certificates here are simulated.</div></div>
 </section>
 
@@ -572,7 +599,7 @@ function renderMe(){
   <div class="box"><h3>Certificates</h3>${S.certs.length?S.certs.map(c=>`<div class="rc"><span><b>${esc(C[c.cid].t)}</b><br><span class="note">${esc(c.id)} · ${fmtDate(c.date)}</span></span><button class="link" data-cert="${esc(c.id)}">View</button></div>`).join(''):`<p class="note">Finish a course and pass its final test at 80% to earn your first certificate.</p>`}
   <h3 style="margin-top:18px">Verify a certificate</h3><form class="vform" id="fVerify"><input id="vid" placeholder="LL-2026-XXXXX" aria-label="Certificate ID"><button class="btn ghost">Check</button></form><div id="vres" class="note"></div></div>
   <div class="box"><h3>Payments</h3>${S.receipts.length?S.receipts.map(r=>`<div class="rc"><span><b>${esc(r.item)}</b><br><span class="note">${esc(r.net)} · ${esc(r.phone)} · ${fmtDate(r.date)} · Ref ${esc(r.ref)}</span></span><b>${ugx(r.amount)}</b></div>`).join(''):'<p class="note">No payments yet. Your first 5 lessons are free.</p>'}</div>
-  <div class="box"><h3>This device</h3><p class="note">For now your progress is saved in this browser only.</p><button class="link" data-reset>Reset my progress on this device</button></div></div>`;
+  <div class="box"><h3>This device</h3><div class="meapp"${appUI()?'':' hidden'}><p class="note">Install Lugbara Learn on this phone or computer so it opens like an app.</p><button class="btn ghost" data-install style="margin:8px 0 6px"><svg width="20" height="20"><use href="#i-get"/></svg>Install the app</button></div><p class="note">For now your progress is saved in this browser only.</p><button class="link" data-reset>Reset my progress on this device</button></div></div>`;
 }
 function route(){
   const h=(location.hash||'#courses').slice(1);
@@ -890,7 +917,7 @@ function rush(){
 /* ---------- wiring ---------- */
 function goLearn(cid){S.active=cid;save();renderLearn();location.hash='#learn';if(location.hash==='#learn')route()}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-open],[data-enrol],[data-go-learn],[data-course],[data-lesson],[data-skip],[data-final],[data-auth],[data-wait],[data-cert],[data-signout],[data-reset]');
+  const t=e.target.closest('[data-open],[data-enrol],[data-go-learn],[data-course],[data-lesson],[data-skip],[data-final],[data-auth],[data-wait],[data-cert],[data-signout],[data-reset],[data-install]');
   if(!t||ov.contains(t)||sheet.contains(t))return;
   const ds=t.dataset;
   if('open' in ds)location.hash='#course-'+ds.open;
@@ -908,6 +935,7 @@ document.addEventListener('click',e=>{
   else if('wait' in ds){if(!S.user)return auth('wait','Sign in to join the waitlist.');S.waitlist=true;save();renderAll();toast('You are on the waitlist. We will email '+S.user.email)}
   else if('cert' in ds)showCert(ds.cert);
   else if('signout' in ds){const f=new FormData();post('../academy/api/logout.php',f).catch(()=>{}).finally(()=>{location.hash='#courses';location.reload()})}
+  else if('install' in ds)installApp();
   else if('reset' in ds){const u=S.user;S=DEF();S.user=u;save();renderAll();location.hash='#courses';toast('Progress reset on this device')}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='fVerify'){e.preventDefault();const v=$('#vid').value.trim().toUpperCase(),c=S.certs.find(x=>x.id===v);$('#vres').innerHTML=c?`<b style="color:var(--ok)">Valid.</b> ${esc(c.name)}, ${esc(C[c.cid].t)} (${C[c.cid].lvl}), issued ${fmtDate(c.date)}.`:v?`<b style="color:var(--bad)">Not found.</b> Check the ID and try again.`:''}});
@@ -919,8 +947,30 @@ $('#chips').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if
 $('#q').addEventListener('input',renderWords);
 $('#practiseSet').addEventListener('click',()=>{const l=$('#practiseSet')._list;openPlayer({mode:'lesson',title:cat==='All'?'Word bank practice':cat+' practice',id:null,q:build(shuf(l).slice(0,8),false)})});
 $('#goMem').addEventListener('click',memory);$('#goRush').addEventListener('click',rush);
+/* ---------- install as an app ---------- */
+let installEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const appUI=()=>!standalone();
+function showInstallUI(){
+  const on=appUI();
+  $('#appBand').hidden=!on;
+  $('#getApp').hidden=!(on&&(installEvt||isIOS));
+  document.querySelectorAll('.meapp').forEach(e=>e.hidden=!on);
+}
+function installApp(){
+  if(installEvt){const ev=installEvt;installEvt=null;ev.prompt();ev.userChoice.then(r=>{if(r.outcome==='accepted')toast('Installing Lugbara Learn…');showInstallUI()});return}
+  const icon='<img src="icons/icon-192.png" alt="" width="64" height="64" style="border-radius:16px;float:right;margin:0 0 8px 12px">';
+  if(isIOS)return openSheet(`${icon}<h2>Add Lugbara to your home screen</h2><p class="note">On iPhone and iPad this is done from Safari.</p><ol class="steps2"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow pointing up).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Lugbara Learn now opens from its own icon.</li></ol>`);
+  openSheet(`${icon}<h2>Install Lugbara Learn</h2><p class="note">Your browser did not offer the one-tap install, so add it from the menu.</p><ol class="steps2"><li><b>Android, Chrome:</b> tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>Computer, Chrome or Edge:</b> click the install icon at the right end of the address bar, or open the menu and choose <b>Install Lugbara Learn</b>.</li><li><b>Samsung Internet:</b> tap the menu, then <b>Add page to</b> and <b>Home screen</b>.</li></ol><p class="note">If you already installed it, open Lugbara from your home screen or app list.</p>`);
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;showInstallUI()});
+window.addEventListener('appinstalled',()=>{installEvt=null;toast('Lugbara Learn is installed. Find it on your home screen.');showInstallUI()});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+$('#getApp').addEventListener('click',installApp);
+
 window.addEventListener('hashchange',route);
-renderAll();route();runIntent();
+renderAll();route();runIntent();showInstallUI();
 }
 </script>
 </body></html>
