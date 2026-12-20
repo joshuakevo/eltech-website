@@ -97,8 +97,6 @@ html[data-theme="dark"] .chip[aria-pressed="true"]{background:#3d63a8;border-col
 .btn.submit{background:var(--blue);border-color:var(--blue);color:#fff;min-height:56px;font-size:18px;margin-top:0}
 html[data-theme="dark"] .btn.submit{background:#3d63a8;border-color:#3d63a8}
 .btn.submit[disabled]{opacity:.7;cursor:wait}
-.btn.wa{color:#1f8f4e;border-color:#b9dcc6}
-html[data-theme="dark"] .btn.wa{color:#5cc082;border-color:#2e5a40}
 .or{text-align:center;color:var(--muted);font-size:15px;margin:14px 0 0}
 .thanks{display:none;background:#e7f4ec;color:#1d5a35;border:1px solid #bfe1cb;border-radius:14px;padding:16px;margin:0 0 14px}
 html[data-theme="dark"] .thanks{background:#16301f;color:#bfe8cd;border-color:#2e5a40}
@@ -107,13 +105,9 @@ html[data-theme="dark"] .thanks{background:#16301f;color:#bfe8cd;border-color:#2
 ::placeholder{color:var(--muted);opacity:.6}
 .btn.clear{color:#b42318;border-color:#f0c9c4;background:transparent}
 .btn.clear.armed{background:#b42318;border-color:#b42318;color:#fff}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row .btn{margin-top:10px}
 #preview{display:none;margin-top:14px}
 #preview.on{display:block}
-#previewText,#copyBox{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;line-height:1.5;max-height:60vh;overflow:auto;margin:0}
-#copyBox{width:100%;min-height:220px;display:none;margin-top:12px}
-#copyBox.on{display:block}
+#previewText{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;line-height:1.5;max-height:60vh;overflow:auto;margin:0}
 .status{font-size:14px;color:var(--muted);text-align:center;margin-top:14px;min-height:20px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#1f2633;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;opacity:0;visibility:hidden;transition:.25s;z-index:20;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
@@ -150,12 +144,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px}
     <p>Tap Submit to send your answers to the family. If you add more later, just tap Submit again.</p>
     <div class="thanks" id="thanks" role="status" aria-live="polite"></div>
     <button class="btn submit" id="submit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span>Submit my answers</span></button>
-    <button class="btn wa" id="sendWa" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.4-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Send on WhatsApp instead</button>
-    <div class="row">
-      <button class="btn" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy all</button>
-      <button class="btn" id="prevBtn" type="button" aria-expanded="false" aria-controls="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
-    </div>
-    <textarea id="copyBox" readonly aria-label="All answers, ready to copy"></textarea>
+    <button class="btn" id="prevBtn" type="button" aria-expanded="false" aria-controls="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview my answers</span></button>
     <div id="preview"><pre id="previewText"></pre></div>
     <button class="btn clear" id="clear" type="button">Clear form</button>
     <div class="status" id="status"></div>
@@ -166,7 +155,6 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px}
 
 <script>
 /* ===== Settings you can edit ===== */
-const MY_NUMBER = '256705636699';      // WhatsApp number in international format, digits only (no +, no spaces)
 const SAVE_URL  = 'save.php';          // Server copy of the answers. Set to '' to keep answers only on the phone.
 /* ================================ */
 
@@ -426,15 +414,15 @@ function answers(){
   });
 }
 function buildText(){
-  const out = ['*Care notes for Mum*'];
+  const out = ['CARE NOTES FOR MUM'];
   if(filled(S.a.name)) out.push('From ' + S.a.name.trim());
   let any = false;
   answers().forEach(sec=>{
     if(!sec.items.length) return;
     any = true;
-    out.push('', `*${sec.n}. ${sec.title}*`);
+    out.push('', `${sec.n}. ${sec.title.toUpperCase()}`);
     sec.items.forEach(it=>{
-      out.push(it.a.includes('\n') ? `_${it.q}:_\n${it.a}` : `_${it.q}:_ ${it.a}`);
+      out.push(it.a.includes('\n') ? `${it.q}:\n${it.a}` : `${it.q}: ${it.a}`);
     });
   });
   if(!any) out.push('', '(No answers yet)');
@@ -511,34 +499,11 @@ $('#submit').addEventListener('click', async ()=>{
   }
 });
 
-$('#sendWa').addEventListener('click', ()=>{
-  queueServer(true);
-  const url = 'https://wa.me/' + MY_NUMBER + '?text=' + encodeURIComponent(buildText());
-  window.location.href = url;
-});
-
-async function copyText(text){
-  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
-  try{
-    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
-    ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta);
-    ta.select(); ta.setSelectionRange(0, text.length);
-    const ok = document.execCommand('copy'); ta.remove(); return ok;
-  }catch(e){ return false; }
-}
-$('#copy').addEventListener('click', async ()=>{
-  const text = buildText();
-  const box = $('#copyBox');
-  if(await copyText(text)){ box.classList.remove('on'); toast('All answers copied'); return; }
-  box.value = text; box.classList.add('on'); box.focus(); box.select();
-  setStatus('Copying did not work on this phone. Press and hold the text above, choose "Select all", then "Copy".');
-});
-
 $('#prevBtn').addEventListener('click', ()=>{
   const p = $('#preview'), on = !p.classList.contains('on');
   p.classList.toggle('on', on);
   $('#prevBtn').setAttribute('aria-expanded', String(on));
-  $('#prevBtn span').textContent = on ? 'Hide preview' : 'Preview';
+  $('#prevBtn span').textContent = on ? 'Hide preview' : 'Preview my answers';
   if(on){ $('#previewText').textContent = buildText(); p.scrollIntoView({behavior:'smooth', block:'nearest'}); }
 });
 
@@ -555,7 +520,7 @@ $('#clear').addEventListener('click', ()=>{
   try{ localStorage.removeItem(KEY); }catch(e){}
   buildForm(); updateProgress();
   b.classList.remove('armed'); b.textContent = 'Clear form';
-  $('#copyBox').classList.remove('on'); setStatus('');
+  setStatus('');
   window.scrollTo({top:0}); toast('The form is cleared');
 });
 
