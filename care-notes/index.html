@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d3a6e">
+<title>Care notes for Mum</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 34v24' stroke='%232f7d4a' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 50c-6-8-14-9-18-8 3 6 10 10 18 8z' fill='%233b9a5c'/%3E%3Cpath d='M18 12l7 8 7-12 7 12 7-8v14c0 8-6 14-14 14s-14-6-14-14z' fill='%23e0283c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1d3a6e;--blue-2:#2b4f8f;--red:#e0283c;--green:#2f7d4a;
+  --bg:#f4f1ec;--card:#fff;--ink:#1f2633;--muted:#5d6677;--line:#e2ddd4;
+  --field:#fbfaf7;--chip:#eef2f9;--chip-ink:#1d3a6e;--focus:#2b6be0;
+  --shadow:0 1px 2px rgba(29,58,110,.06),0 4px 14px rgba(29,58,110,.06);
+}
+html[data-theme="dark"]{
+  --bg:#11151d;--card:#1a202b;--ink:#e9ecf2;--muted:#a3acbd;--line:#2d3544;
+  --field:#141922;--chip:#232c3c;--chip-ink:#cfdcf5;--focus:#7aa7ff;--green:#5cc082;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Header + sticky progress */
+header{background:var(--blue);color:#fff;padding:22px 18px 20px}
+.top{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.tulip{width:38px;height:38px;flex:none;background:#fff;border-radius:50%;padding:5px}
+h1{font-size:24px;line-height:1.2;margin:0;font-weight:700;flex:1}
+.theme{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;min-width:44px;min-height:44px;display:grid;place-items:center}
+.theme svg{width:22px;height:22px}
+.progress{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px 18px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.progress .in{max-width:720px;margin:0 auto}
+.ptext{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.ptext span:last-child{font-weight:500;opacity:.85}
+.bar{height:8px;background:rgba(255,255,255,.22);border-radius:99px;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .3s}
+
+main{max-width:720px;margin:0 auto;padding:18px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin:0 0 16px;box-shadow:var(--shadow);scroll-margin-top:84px}
+.q{scroll-margin-top:84px}
+.intro p{margin:0 0 10px}
+.intro p:last-child{margin:0;color:var(--muted)}
+
+/* Sections */
+.sec-h{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--chip);color:var(--chip-ink);display:grid;place-items:center;font-weight:700;font-size:16px}
+.sec-h h2{font-size:20px;line-height:1.25;margin:0;flex:1}
+.done{display:none;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--green);white-space:nowrap}
+.done svg{width:18px;height:18px}
+section.is-done .done{display:inline-flex}
+section.is-done .num{background:var(--green);color:#fff}
+
+.q{margin-top:18px}
+.q>label,.q>.lab{display:block;font-weight:600;margin-bottom:6px}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:15px;margin-top:1px}
+input[type=text],input[type=tel],input[type=date],textarea{
+  width:100%;font-size:16px;background:var(--field);border:1.5px solid var(--line);border-radius:12px;
+  padding:11px 12px;min-height:48px;transition:border-color .15s}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus{border-color:var(--focus);outline:none}
+html[data-theme="dark"] input[type=date]{color-scheme:dark}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:16px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+html[data-theme="dark"] .chip[aria-pressed="true"]{background:#3d63a8;border-color:#3d63a8}
+
+/* Medicines */
+.meds{display:grid;gap:10px}
+.med{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+.med b{font-size:15px;color:var(--muted);padding-top:12px;text-align:center}
+.med .f{display:grid;grid-template-columns:.8fr 1.2fr;gap:8px}
+.med .f input:first-of-type{grid-column:1/-1}
+.med input{background:var(--card)}
+.medhead{display:none}
+@media (min-width:620px){
+  .med .f{grid-template-columns:1.4fr 1fr 1.2fr}
+  .med .f input:first-of-type{grid-column:auto}
+  .medhead{display:grid;grid-template-columns:28px 1.4fr 1fr 1.2fr;gap:8px;font-size:14px;font-weight:600;color:var(--muted);padding:0 10px 0 18px}
+}
+.med{position:relative}
+.sr-m{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Send area */
+.send h2{font-size:20px;margin:0 0 6px}
+.send p{margin:0 0 14px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:17px;padding:10px 16px;margin-top:10px}
+.btn svg{width:22px;height:22px;flex:none}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.btn.clear{color:#b42318;border-color:#f0c9c4;background:transparent}
+.btn.clear.armed{background:#b42318;border-color:#b42318;color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row .btn{margin-top:10px}
+#preview{display:none;margin-top:14px}
+#preview.on{display:block}
+#previewText,#copyBox{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;line-height:1.5;max-height:60vh;overflow:auto;margin:0}
+#copyBox{width:100%;min-height:220px;display:none;margin-top:12px}
+#copyBox.on{display:block}
+.status{font-size:14px;color:var(--muted);text-align:center;margin-top:14px;min-height:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#1f2633;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;opacity:0;visibility:hidden;transition:.25s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <svg class="tulip" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 34v24" stroke="#2f7d4a" stroke-width="4" stroke-linecap="round"/><path d="M32 50c-6-8-14-9-18-8 3 6 10 10 18 8z" fill="#3b9a5c"/><path d="M18 12l7 8 7-12 7 12 7-8v14c0 8-6 14-14 14s-14-6-14-14z" fill="#e0283c"/></svg>
+    <h1>Care notes for Mum</h1>
+    <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"></button>
+  </div>
+</header>
+<div class="progress" role="status" aria-live="polite">
+  <div class="in">
+    <div class="ptext"><span id="ptext">0 of 12 sections started</span><span id="saved"></span></div>
+    <div class="bar"><i id="pbar"></i></div>
+  </div>
+</div>
+
+<main>
+  <div class="card intro">
+    <p><strong>Thank you</strong> for the six months of care you have given Mum. Nobody knows her day-to-day care better than you, and we would love to keep everything you have learned.</p>
+    <p>Please skip anything that does not apply. Short answers are fine.</p>
+    <p>Your answers save on this phone as you type, so you can close the page and finish later.</p>
+  </div>
+
+  <form id="form" autocomplete="off" onsubmit="return false"></form>
+
+  <div class="card send">
+    <h2>When you are ready</h2>
+    <p>Send your answers to me on WhatsApp. You can come back and send again if you add more.</p>
+    <button class="btn wa" id="sendWa" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.4-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Send on WhatsApp</button>
+    <div class="row">
+      <button class="btn" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy all</button>
+      <button class="btn" id="prevBtn" type="button" aria-expanded="false" aria-controls="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
+    </div>
+    <textarea id="copyBox" readonly aria-label="All answers, ready to copy"></textarea>
+    <div id="preview"><pre id="previewText"></pre></div>
+    <button class="btn clear" id="clear" type="button">Clear form</button>
+    <div class="status" id="status"></div>
+  </div>
+</main>
+<footer>Made with love for Mum's care.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== Settings you can edit ===== */
+const MY_NUMBER = '256705636699';      // WhatsApp number in international format, digits only (no +, no spaces)
+const SAVE_URL  = 'save.php';          // Server copy of the answers. Set to '' to keep answers only on the phone.
+/* ================================ */
+
+const KEY = 'careNotesMum.v1';
+const T = (id,label,hint)=>({id,label,hint,type:'text'});
+const A = (id,label,hint)=>({id,label,hint,type:'area'});
+const C = (id,label,options,hint)=>({id,label,hint,type:'chips',options});
+const D = (id,label,hint)=>({id,label,hint,type:'date'});
+const BSW = ['Better','Same','Worse'], NSO = ['Never','Sometimes','Often'];
+
+const SECTIONS = [
+ {title:'About you', q:[
+  T('name','Your name'),
+  {id:'phone',label:'Your phone number',type:'tel'},
+  D('started','Date you started caring for Mum'),
+  D('today','Today\'s date'),
+  A('hours','Your usual hours or shifts','For example: Monday to Friday, 8am to 6pm'),
+ ]},
+ {title:'Blood pressure', q:[
+  A('bp_usual','Her usual readings'),
+  A('bp_when','When and how often you checked it','Was she sitting or standing?'),
+  A('bp_range','Highest and lowest readings, and when they happened'),
+  C('bp_dizzy','Dizziness or fainting when she stands up',NSO),
+  A('bp_action','What you did when it was too high or too low'),
+  T('bp_machine','Which machine you use, and where it is kept'),
+ ]},
+ {title:'Medicines', q:[
+  {id:'meds',label:'Her medicines',hint:'Fill in as many rows as you need.',type:'meds'},
+  A('med_how','How Mum takes them','Crushed? With food? How long before meals?'),
+  A('med_wear','Does the Parkinson\'s medicine wear off before the next dose?','What do you notice when it does?'),
+  A('med_side','Side effects you have seen','Nausea, extra movements, confusion, seeing things that are not there'),
+  A('med_missed','What happens if a dose is missed or late'),
+  A('med_buy','Where the medicines are bought, and when they need refilling'),
+ ]},
+ {title:'Physiotherapy and exercise', q:[
+  A('ex_done','Exercises she does, how often and for how long'),
+  A('ex_enjoy','Exercises she enjoys'),
+  A('ex_hard','Exercises she finds hard or refuses'),
+  C('ex_change','Change over the 6 months',BSW),
+  A('ex_advice','Advice from the physio or doctor'),
+ ]},
+ {title:'Walking and balance', q:[
+  A('walk_aids','Walking aids she uses','Stick, frame, wheelchair, rails'),
+  C('walk_help','Help she needs to walk',['Walks alone','Needs someone near','Needs holding','Cannot walk']),
+  A('falls','Falls in the last 6 months','How many, when, where, and any injuries'),
+  A('freezing','Freezing (feet getting "stuck") and what gets her moving again','Counting, music, lines on the floor'),
+  A('walk_risky','Risky places in the house'),
+  A('walk_tips','Your tips for keeping her steady'),
+ ]},
+ {title:'Dressing and personal care', q:[
+  C('dress_help','Help she needs to dress',['Herself','Some help','Full help']),
+  A('dress_self','What she can still do herself'),
+  A('dress_tricks','Clothes and tricks that make dressing easier'),
+  A('bathing','How to bath her safely'),
+  A('toilet','Toilet needs, accidents and constipation'),
+ ]},
+ {title:'Tremors and spasms', q:[
+  A('tr_parts','Which parts of her body shake'),
+  A('tr_worst','When they are worst'),
+  A('tr_calm','What calms them'),
+  C('tr_change','Change over the 6 months',BSW),
+  A('tr_stiff','Stiffness, slowness and painful cramps'),
+ ]},
+ {title:'Feeding and drinking', q:[
+  C('appetite','Her appetite',['Good','Fair','Poor']),
+  C('choking','Coughing or choking when eating or drinking',NSO),
+  A('food_prep','How her food is prepared','Soft, mashed, thickened drinks'),
+  A('self_feed','Can she feed herself? What helps?'),
+  A('food_love','Foods she loves'),
+  A('food_refuse','Foods she refuses'),
+  A('meals','Meal times, and how much water she drinks'),
+  A('weight','Any change in her weight'),
+ ]},
+ {title:'Nights', q:[
+  T('bedtime','Bedtime and wake-up time'),
+  C('night','How most nights go',['Settled','Some waking','Very restless']),
+  A('night_wake','How often she wakes, and why'),
+  A('night_dreams','Vivid dreams, shouting, kicking, or seeing things'),
+  A('night_settle','What helps her settle back to sleep'),
+  A('day_sleep','Sleeping during the day'),
+ ]},
+ {title:'What she likes', q:[
+  A('like_act','Activities she enjoys'),
+  A('like_music','Music and programmes she likes'),
+  A('like_faith','Prayers and faith'),
+  A('like_visit','Visitors she enjoys'),
+  A('routines','Routines that matter to her'),
+  A('cheers','What cheers her up or calms her'),
+  A('communicate','How she communicates best'),
+ ]},
+ {title:'What she struggles with', q:[
+  A('hardest','Her hardest daily tasks'),
+  A('mood','Her mood','Worry, sadness, frustration, memory'),
+  A('upsets','Things that upset her or make her worse'),
+  A('pain','Pain, and what helps'),
+ ]},
+ {title:'Looking back and ahead', q:[
+  C('overall','Overall change since you started',BSW),
+  A('biggest','The biggest changes you have seen'),
+  A('warning','Warning signs that mean calling the doctor or going to hospital'),
+  A('doctor','Things to raise with her doctor'),
+  A('advice','Advice for whoever cares for her next'),
+  A('anything','Anything else'),
+ ]},
+];
+const MED_ROWS = 10;
+
+/* ---------- State ---------- */
+let S = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.a) return s; }catch(e){}
+  return {id:newId(), a:{}, meds:[]};
+}
+function newId(){
+  const b = new Uint8Array(12); (crypto||window.msCrypto).getRandomValues(b);
+  return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+}
+function persist(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); flashSaved(); }
+  catch(e){ setStatus('This phone could not save. Please send your answers soon.'); }
+}
+
+/* ---------- Build the form ---------- */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function buildForm(){
+  let html = '';
+  SECTIONS.forEach((sec,i)=>{
+    html += `<section class="card" id="s${i+1}" aria-labelledby="h${i+1}">
+      <div class="sec-h"><span class="num">${i+1}</span><h2 id="h${i+1}">${esc(sec.title)}</h2><span class="done">${CHECK}Done</span></div>`;
+    sec.q.forEach(q=>{ html += field(q); });
+    html += '</section>';
+  });
+  $('#form').innerHTML = html;
+}
+function hint(q){ return q.hint ? `<span class="hint">${esc(q.hint)}</span>` : ''; }
+function field(q){
+  const v = esc(S.a[q.id]||'');
+  if(q.type==='chips'){
+    return `<div class="q" role="group" aria-labelledby="l_${q.id}"><span class="lab" id="l_${q.id}">${esc(q.label)}${hint(q)}</span>
+      <div class="chips">${q.options.map(o=>`<button type="button" class="chip" data-chip="${q.id}" data-val="${esc(o)}" aria-pressed="${S.a[q.id]===o}">${esc(o)}</button>`).join('')}</div></div>`;
+  }
+  if(q.type==='meds'){
+    let rows = '';
+    for(let r=0;r<MED_ROWS;r++){
+      const m = S.meds[r]||{};
+      rows += `<div class="med"><b aria-hidden="true">${r+1}</b><div class="f">
+        <label class="sr-m" for="m${r}n">Medicine ${r+1}</label><input type="text" id="m${r}n" data-med="${r}" data-k="n" value="${esc(m.n||'')}" placeholder="Medicine">
+        <label class="sr-m" for="m${r}d">Dose</label><input type="text" id="m${r}d" data-med="${r}" data-k="d" value="${esc(m.d||'')}" placeholder="Dose">
+        <label class="sr-m" for="m${r}t">Times</label><input type="text" id="m${r}t" data-med="${r}" data-k="t" value="${esc(m.t||'')}" placeholder="Times">
+      </div></div>`;
+    }
+    return `<div class="q"><span class="lab">${esc(q.label)}${hint(q)}</span>
+      <div class="medhead" aria-hidden="true"><span></span><span>Medicine</span><span>Dose</span><span>Times</span></div>
+      <div class="meds">${rows}</div></div>`;
+  }
+  const lab = `<label for="f_${q.id}">${esc(q.label)}${hint(q)}</label>`;
+  if(q.type==='area') return `<div class="q">${lab}<textarea id="f_${q.id}" data-f="${q.id}" rows="3">${v}</textarea></div>`;
+  const type = q.type==='date' ? 'date' : q.type==='tel' ? 'tel' : 'text';
+  return `<div class="q">${lab}<input type="${type}" id="f_${q.id}" data-f="${q.id}" value="${v}"${type==='tel'?' inputmode="tel" autocomplete="tel"':''}></div>`;
+}
+
+/* ---------- Answers ---------- */
+const filled = v => typeof v==='string' && v.trim()!=='';
+function medsFilled(){ return S.meds.some(m=>m && (filled(m.n)||filled(m.d)||filled(m.t))); }
+function sectionStarted(sec){
+  return sec.q.some(q => q.type==='meds' ? medsFilled() : filled(S.a[q.id]));
+}
+function updateProgress(){
+  let n = 0;
+  SECTIONS.forEach((sec,i)=>{
+    const on = sectionStarted(sec); if(on) n++;
+    document.getElementById('s'+(i+1)).classList.toggle('is-done', on);
+  });
+  $('#ptext').textContent = `${n} of ${SECTIONS.length} sections started`;
+  $('#pbar').style.width = (n/SECTIONS.length*100)+'%';
+  if($('#preview').classList.contains('on')) $('#previewText').textContent = buildText();
+}
+
+function fmtDate(v){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const [y,m,d] = v.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+}
+/* Answers as sections of {q, a}, used for the text and for the server copy */
+function answers(){
+  return SECTIONS.map((sec,i)=>{
+    const items = [];
+    sec.q.forEach(q=>{
+      if(q.type==='meds'){
+        S.meds.forEach((m,r)=>{
+          if(m && (filled(m.n)||filled(m.d)||filled(m.t)))
+            items.push({q:'Medicine '+(r+1), a:[m.n,m.d,m.t].map(x=>(x||'').trim()).filter(Boolean).join(' · ')});
+        });
+      } else if(filled(S.a[q.id])){
+        items.push({q:q.label, a:q.type==='date' ? fmtDate(S.a[q.id]) : S.a[q.id].trim()});
+      }
+    });
+    return {n:i+1, title:sec.title, items};
+  });
+}
+function buildText(){
+  const out = ['*Care notes for Mum*'];
+  if(filled(S.a.name)) out.push('From ' + S.a.name.trim());
+  let any = false;
+  answers().forEach(sec=>{
+    if(!sec.items.length) return;
+    any = true;
+    out.push('', `*${sec.n}. ${sec.title}*`);
+    sec.items.forEach(it=>{
+      out.push(it.a.includes('\n') ? `_${it.q}:_\n${it.a}` : `_${it.q}:_ ${it.a}`);
+    });
+  });
+  if(!any) out.push('', '(No answers yet)');
+  return out.join('\n');
+}
+
+/* ---------- Typing, tapping, saving ---------- */
+let saveTimer;
+function changed(){ persist(); updateProgress(); queueServer(); }
+$('#form').addEventListener('input', e=>{
+  const t = e.target;
+  if(t.dataset.f){ S.a[t.dataset.f] = t.value; }
+  else if(t.dataset.med){ const r=+t.dataset.med; S.meds[r] = Object.assign({}, S.meds[r], {[t.dataset.k]:t.value}); }
+  else return;
+  changed();
+});
+$('#form').addEventListener('click', e=>{
+  const b = e.target.closest('[data-chip]'); if(!b) return;
+  const id = b.dataset.chip, val = b.dataset.val;
+  S.a[id] = S.a[id]===val ? '' : val;           // tap again to unselect
+  b.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', String(S.a[id]===c.dataset.val)));
+  changed();
+});
+let savedT;
+function flashSaved(){
+  $('#saved').textContent = 'Saved';
+  clearTimeout(savedT); savedT = setTimeout(()=>{ $('#saved').textContent=''; }, 1800);
+}
+
+/* Server copy (so the family can read the answers even before they are sent) */
+let pending = false, sending = false;
+function queueServer(sent){
+  if(!SAVE_URL) return Promise.resolve(false);
+  pending = true; clearTimeout(saveTimer);
+  if(sent) return pushServer(true);
+  saveTimer = setTimeout(()=>pushServer(false), 2000);
+  return Promise.resolve(true);
+}
+async function pushServer(sent){
+  if(!SAVE_URL) return false;
+  if(sending && !sent){ saveTimer = setTimeout(()=>pushServer(false), 1500); return false; }
+  sending = true; pending = false;
+  try{
+    const started = SECTIONS.filter(sectionStarted).length;
+    const r = await fetch(SAVE_URL, {method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
+      body: JSON.stringify({id:S.id, name:(S.a.name||'').trim(), started, sent:!!sent, view:answers(), data:{a:S.a, meds:S.meds}})});
+    if(!r.ok) throw 0;
+    return true;
+  }catch(e){ pending = true; return false; }
+  finally{ sending = false; }
+}
+window.addEventListener('online', ()=>{ if(pending) pushServer(false); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && pending) pushServer(false); });
+
+/* ---------- Buttons ---------- */
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2600); }
+function setStatus(msg){ $('#status').textContent = msg; }
+
+$('#sendWa').addEventListener('click', ()=>{
+  queueServer(true);
+  const url = 'https://wa.me/' + MY_NUMBER + '?text=' + encodeURIComponent(buildText());
+  window.location.href = url;
+});
+
+async function copyText(text){
+  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
+  try{
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+$('#copy').addEventListener('click', async ()=>{
+  const text = buildText();
+  const box = $('#copyBox');
+  if(await copyText(text)){ box.classList.remove('on'); toast('All answers copied'); return; }
+  box.value = text; box.classList.add('on'); box.focus(); box.select();
+  setStatus('Copying did not work on this phone. Press and hold the text above, choose "Select all", then "Copy".');
+});
+
+$('#prevBtn').addEventListener('click', ()=>{
+  const p = $('#preview'), on = !p.classList.contains('on');
+  p.classList.toggle('on', on);
+  $('#prevBtn').setAttribute('aria-expanded', String(on));
+  $('#prevBtn span').textContent = on ? 'Hide preview' : 'Preview';
+  if(on){ $('#previewText').textContent = buildText(); p.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+});
+
+let armT;
+$('#clear').addEventListener('click', ()=>{
+  const b = $('#clear');
+  if(!b.classList.contains('armed')){
+    b.classList.add('armed'); b.textContent = 'Tap again to clear everything';
+    armT = setTimeout(()=>{ b.classList.remove('armed'); b.textContent='Clear form'; }, 4000);
+    return;
+  }
+  clearTimeout(armT); clearTimeout(saveTimer);
+  S = {id:newId(), a:{}, meds:[]};       // a fresh copy; the earlier server copy is kept for the family
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  buildForm(); updateProgress();
+  b.classList.remove('armed'); b.textContent = 'Clear form';
+  $('#copyBox').classList.remove('on'); setStatus('');
+  window.scrollTo({top:0}); toast('The form is cleared');
+});
+
+/* ---------- Dark mode ---------- */
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  const dark = t==='dark';
+  $('#theme').innerHTML = dark ? SUN : MOON;
+  $('#theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  document.querySelector('meta[name=theme-color]').content = dark ? '#11151d' : '#1d3a6e';
+}
+$('#theme').addEventListener('click', ()=>{
+  const t = document.documentElement.dataset.theme==='dark' ? 'light' : 'dark';
+  try{ localStorage.setItem(KEY+'.theme', t); }catch(e){}
+  setTheme(t);
+});
+let savedTheme = null; try{ savedTheme = localStorage.getItem(KEY+'.theme'); }catch(e){}
+setTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+/* ---------- Start ---------- */
+buildForm(); updateProgress();
+if(sectionStarted(SECTIONS[0]) || SECTIONS.some(sectionStarted)) setStatus('Welcome back. Your earlier answers are still here.');
+</script>
+</body>
+</html>
