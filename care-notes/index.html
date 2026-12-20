@@ -46,6 +46,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .segs{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:7px}
 .segs i{height:7px;border-radius:9px;background:rgba(255,255,255,.22);transition:background .25s}
 .segs i.on{background:#8fd3a8}
+.segs i.part{background:#f2c46d}
 .segs i.cur{background:#fff}
 
 /* ---------- Views ---------- */
@@ -79,6 +80,14 @@ html[data-theme="dark"] .kicker{color:#9fbaf0}
 .sec-head h2{margin-top:6px}
 .count{display:inline-block;margin-top:12px;font-size:14px;font-weight:600;color:var(--muted);background:var(--chip);border-radius:999px;padding:4px 12px}
 .count.ok{background:var(--green-soft);color:var(--green)}
+.count.part{background:#fff3dc;color:#835400}
+html[data-theme="dark"] .count.part{background:#3a2c12;color:#f2c46d}
+.need{display:none;color:#b42318;font-size:15px;font-weight:600;margin-top:8px}
+html[data-theme="dark"] .need{color:#ff9d92}
+.q.missing .need{display:block}
+.q.missing input,.q.missing textarea,.q.missing .chip{border-color:#d9534f}
+.q.missing>label,.q.missing>.lab{color:#b42318}
+html[data-theme="dark"] .q.missing>label,html[data-theme="dark"] .q.missing>.lab{color:#ff9d92}
 .q{padding:18px 0 0;margin-top:18px;border-top:1px solid var(--line)}
 .q:first-of-type{border-top:0;margin-top:6px}
 .q>label,.q>.lab{display:block;font-weight:700;margin-bottom:8px;line-height:1.4}
@@ -134,6 +143,11 @@ body.kb .nav{display:none}
 .item .t b{display:block;font-weight:700}
 .item .t span{font-size:15px;color:var(--muted)}
 .item.on .t span{color:var(--green)}
+.item.part .dot{background:#fff3dc;color:#835400}
+.item.part .t span{color:#835400}
+html[data-theme="dark"] .item.part .dot{background:#3a2c12;color:#f2c46d}
+html[data-theme="dark"] .item.part .t span{color:#f2c46d}
+.btn.locked{background:var(--chip);border-color:var(--line);color:var(--ink)}
 .chev{width:20px;height:20px;color:var(--muted);flex:none}
 #previewText{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;line-height:1.5;max-height:55vh;overflow:auto;margin:12px 0 0}
 .status{font-size:15px;color:#b42318;text-align:center;margin-top:12px}
@@ -214,13 +228,13 @@ const SECTIONS = [
   A('ex_done','Exercises she does, how often and for how long'),
   A('ex_enjoy','Exercises she enjoys'),
   A('ex_hard','Exercises she finds hard or refuses'),
-  C('ex_change','Change over the 6 months',BSW),
+  C('ex_change','Change over the past months',BSW),
   A('ex_advice','Advice from the physio or doctor'),
  ]},
  {title:'Walking and balance', q:[
   A('walk_aids','Walking aids she uses','Stick, frame, wheelchair, rails'),
   C('walk_help','Help she needs to walk',['Walks alone','Needs someone near','Needs holding','Cannot walk']),
-  A('falls','Falls in the last 6 months','How many, when, where, and any injuries'),
+  A('falls','Falls in the past months','How many, when, where, and any injuries'),
   A('freezing','Freezing (feet getting "stuck") and what gets her moving again','Counting, music, lines on the floor'),
   A('walk_risky','Risky places in the house'),
   A('walk_tips','Your tips for keeping her steady'),
@@ -236,7 +250,7 @@ const SECTIONS = [
   A('tr_parts','Which parts of her body shake'),
   A('tr_worst','When they are worst'),
   A('tr_calm','What calms them'),
-  C('tr_change','Change over the 6 months',BSW),
+  C('tr_change','Change over the past months',BSW),
   A('tr_stiff','Stiffness, slowness and painful cramps'),
  ]},
  {title:'Feeding and drinking', q:[
@@ -354,7 +368,7 @@ const ABOUT = [
   'How she sleeps.',
   'The things that make her happy.',
   'What is hard for her, and what helps.',
-  'What you have seen over six months, and what comes next.',
+  'What you have seen over the past months, and what comes next.',
 ];
 
 /* ---------- Icons ---------- */
@@ -363,6 +377,7 @@ const I = {
   next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
   chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
   send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   steps:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>',
   skip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -401,8 +416,12 @@ const medFilled = m => m && (filled(m.n)||filled(m.d)||filled(m.t));
 function answeredIn(sec){
   return sec.q.filter(q => q.type==='meds' ? S.meds.some(medFilled) : filled(S.a[q.id])).length;
 }
+const isAnswered = q => q.type==='meds' ? S.meds.some(medFilled) : filled(S.a[q.id]);
 const started = sec => answeredIn(sec) > 0;
+const complete = sec => answeredIn(sec) === sec.q.length;
 const startedCount = () => SECTIONS.filter(started).length;
+const completeCount = () => SECTIONS.filter(complete).length;
+const leftCount = () => SECTIONS.reduce((n,sec)=>n + sec.q.length - answeredIn(sec), 0);
 
 function fmtDate(v){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
@@ -472,6 +491,15 @@ function medRow(r){
     <label class="sr" for="m${r}t">Times</label><input type="text" id="m${r}t" data-med="${r}" data-k="t" value="${esc(m.t||'')}" placeholder="${r?'Times':'e.g. 7am, 1pm, 7pm'}">
   </div></div>`;
 }
+const NEED = '<span class="need">Please answer this. If it does not apply, write "None".</span>';
+function fieldBox(q){
+  const miss = S.check && !isAnswered(q) ? ' missing' : '';
+  return field(q).replace('<div class="q"', `<div class="q${miss}" data-q="${q.id}"`).replace(/<\/div>\s*$/, NEED + '</div>');
+}
+function markMissing(){
+  if(!S.check || typeof view!=='number') return;
+  SECTIONS[view-1].q.forEach(q=>{ const el = document.querySelector(`[data-q="${q.id}"]`); if(el) el.classList.toggle('missing', !isAnswered(q)); });
+}
 function field(q){
   const v = esc(S.a[q.id]||'');
   if(q.type==='chips'){
@@ -512,7 +540,13 @@ function render(){
   updateChrome();
   window.scrollTo(0,0);
   const h = app.querySelector('h2'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
+  if(jumpToMissing && typeof view==='number'){
+    jumpToMissing = false;
+    const m = app.querySelector('.q.missing');
+    if(m) setTimeout(()=>m.scrollIntoView({behavior:'smooth', block:'center'}), 250);
+  }
 }
+let jumpToMissing = false;
 
 function startView(){
   const n = startedCount();
@@ -521,15 +555,15 @@ function startView(){
   return `<div>
     <div class="card hero">
       ${I.tulip}
-      <h2>${back ? 'Welcome back' : 'Thank you for caring for Mum'}</h2>
-      <p>${back ? 'Your answers are saved. Carry on whenever you are ready.' : 'For six months you have looked after her every day. Nobody knows her care better than you. Please share what you have learned, so it is never lost.'}</p>
+      <h2>${back ? 'Welcome back' : 'Thank you'}</h2>
+      <p>${back ? 'Your answers are saved. Carry on whenever you are ready.' : 'Thank you for caring for Mum over the past months. Nobody knows her care better than you. Please share what you have learned, so it is never lost.'}</p>
     </div>
     ${back ? `<div class="card resume">
-        <div class="ring" style="--p:${Math.round(n/N*100)}">${n}/${N}</div>
-        <div><b>${n} of ${N} sections started</b><div class="lead" style="margin:2px 0 0">Next up: ${esc(SECTIONS[resumeAt-1].title)}</div></div>
+        <div class="ring" style="--p:${Math.round(completeCount()/N*100)}">${completeCount()}/${N}</div>
+        <div><b>${completeCount()} of ${N} sections complete</b><div class="lead" style="margin:2px 0 0">Next up: ${esc(SECTIONS[resumeAt-1].title)}</div></div>
       </div>` : `<div class="card"><ul class="how">
         <li><span class="ic">${I.steps}</span><div><b>12 short sections</b><span>One at a time, about Mum's daily care.</span></div></li>
-        <li><span class="ic">${I.skip}</span><div><b>Skip anything</b><span>If a question does not apply, just leave it empty.</span></div></li>
+        <li><span class="ic">${I.check}</span><div><b>Answer every question</b><span>If something does not apply to Mum, just write "None".</span></div></li>
         <li><span class="ic">${I.save}</span><div><b>Saves as you type</b><span>Close the page any time and finish later.</span></div></li>
       </ul></div>`}
     <button class="btn primary big" type="button" data-go="${back ? resumeAt : 1}">${back ? 'Continue' : 'Start'}${I.next}</button>
@@ -544,29 +578,31 @@ function sectionView(n){
       <span class="kicker">Section ${n} of ${N}</span>
       <h2>${esc(sec.title)}</h2>
       <p class="lead">${esc(ABOUT[n-1]||'')}</p>
-      <span class="count${a?' ok':''}" id="count">${countText(a,t)}</span>
+      <span class="count${a===t?' ok':a?' part':''}" id="count">${countText(a,t)}</span>
     </div>
-    <form autocomplete="off" onsubmit="return false">${sec.q.map(field).join('')}</form>
+    <form autocomplete="off" onsubmit="return false">${sec.q.map(fieldBox).join('')}</form>
   </div></div>`;
 }
-function countText(a,t){ return a ? `${a} of ${t} answered` : `${t} questions · skip any that do not apply`; }
+function countText(a,t){ return a===t ? '✓ All answered' : a ? `${a} of ${t} answered · ${t-a} left` : `${t} questions`; }
 
 function reviewView(){
-  const n = startedCount();
+  const left = leftCount();
   const rows = SECTIONS.map((sec,i)=>{
-    const a = answeredIn(sec);
-    return `<li><button type="button" class="item${a?' on':''}" data-go="${i+1}">
-      <span class="dot">${a ? I.check : i+1}</span>
-      <span class="t"><b>${esc(sec.title)}</b><span>${a ? `${a} of ${sec.q.length} answered` : 'Not started'}</span></span>${I.chev}
+    const a = answeredIn(sec), t = sec.q.length;
+    const cls = a===t ? ' on' : a ? ' part' : '';
+    return `<li><button type="button" class="item${cls}" data-go="${i+1}">
+      <span class="dot">${a===t ? I.check : i+1}</span>
+      <span class="t"><b>${esc(sec.title)}</b><span>${a===t ? 'All answered' : a ? `${a} of ${t} answered · ${t-a} left` : 'Not started'}</span></span>${I.chev}
     </button></li>`;
   }).join('');
   return `<div>
     <div class="card">
       <h2>Review and submit</h2>
-      <p class="lead">${n===N ? 'You have started every section. Thank you!' : n ? `You have started ${n} of ${N} sections. Tap any section to add more, or submit now and add more later.` : 'Tap a section to begin.'}</p>
+      <p class="lead">${!left ? 'Every question is answered. Thank you! Read it over if you like, then submit.' : `${left} question${left>1?'s':''} left. Please answer every question before you submit. If something does not apply, write "None".`}</p>
       <ul class="list" style="margin-top:10px">${rows}</ul>
     </div>
-    <button class="btn primary big" id="submit" type="button">${I.send}<span>Submit my answers</span></button>
+    ${left ? `<button class="btn big locked" id="submit" type="button">${I.lock}<span>Answer all questions to submit</span></button>`
+           : `<button class="btn primary big" id="submit" type="button">${I.send}<span>Submit my answers</span></button>`}
     <button class="btn" id="prevBtn" type="button" aria-expanded="false" aria-controls="previewText">${I.eye}<span>Preview my answers</span></button>
     <pre id="previewText" hidden></pre>
     <div class="status" id="status" role="alert"></div>
@@ -587,23 +623,23 @@ function doneView(){
 
 /* Top progress + bottom navigation for the current screen */
 function updateChrome(){
-  const n = startedCount();
-  const segs = SECTIONS.map((sec,i)=>`<i class="${started(sec)?'on':''}${view===i+1?' cur':''}"></i>`).join('');
+  const n = completeCount();
+  const segs = SECTIONS.map((sec,i)=>`<i class="${complete(sec)?'on':started(sec)?'part':''}${view===i+1?' cur':''}"></i>`).join('');
   $('#segs').innerHTML = segs;
-  $('#ptext').textContent = typeof view==='number' ? `Section ${view} of ${N} · ${n} started` : `${n} of ${N} sections started`;
+  $('#ptext').textContent = typeof view==='number' ? `Section ${view} of ${N} · ${n} complete` : `${n} of ${N} sections complete`;
   $('#allBtn').hidden = !(typeof view==='number');
   document.body.classList.toggle('insec', typeof view==='number');
   const nav = $('#nav'), next = $('#nextBtn');
   nav.hidden = !(typeof view==='number');
   if(typeof view==='number'){
-    const a = answeredIn(SECTIONS[view-1]);
-    next.innerHTML = view===N ? `Review and submit${I.next}` : a ? `Next${I.next}` : `Skip for now${I.next}`;
+    next.innerHTML = view===N ? `Review and submit${I.next}` : `Next${I.next}`;
   }
 }
 function updateCount(){
   if(typeof view!=='number') return;
   const sec = SECTIONS[view-1], a = answeredIn(sec), c = $('#count');
-  if(c){ c.textContent = countText(a, sec.q.length); c.classList.toggle('ok', a>0); }
+  if(c){ c.textContent = countText(a, sec.q.length); c.classList.toggle('ok', a===sec.q.length); c.classList.toggle('part', a>0 && a<sec.q.length); }
+  markMissing();
   updateChrome();
 }
 
@@ -649,7 +685,14 @@ window.addEventListener('hashchange', route);
 
 async function submit(){
   const b = $('#submit');
-  if(!startedCount()){ toast('Please fill in at least one answer first'); return; }
+  const left = leftCount();
+  if(left){
+    S.check = true; persist();
+    const first = SECTIONS.findIndex(sec=>!complete(sec)) + 1;
+    toast(`${left} question${left>1?'s':''} left. Please answer them first.`);
+    jumpToMissing = true; go(first);
+    return;
+  }
   if(!SAVE_URL){ $('#status').textContent = 'Submitting is switched off on this page.'; return; }
   b.disabled = true; b.querySelector('span').textContent = 'Sending…'; $('#status').textContent = '';
   const res = await queueServer(true);
