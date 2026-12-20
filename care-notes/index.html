@@ -9,153 +9,177 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 34v24' stroke='%232f7d4a' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 50c-6-8-14-9-18-8 3 6 10 10 18 8z' fill='%233b9a5c'/%3E%3Cpath d='M18 12l7 8 7-12 7 12 7-8v14c0 8-6 14-14 14s-14-6-14-14z' fill='%23e0283c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --blue:#1d3a6e;--blue-2:#2b4f8f;--red:#e0283c;--green:#2f7d4a;
-  --bg:#f4f1ec;--card:#fff;--ink:#1f2633;--muted:#5d6677;--line:#e2ddd4;
-  --field:#fbfaf7;--chip:#eef2f9;--chip-ink:#1d3a6e;--focus:#2b6be0;
-  --shadow:0 1px 2px rgba(29,58,110,.06),0 4px 14px rgba(29,58,110,.06);
+  --blue:#1d3a6e;--blue-ink:#1d3a6e;--accent:#2b56a3;--red:#e0283c;--green:#2f8a52;--green-soft:#e6f3eb;
+  --bg:#f4f1ec;--card:#fff;--ink:#1f2633;--muted:#5d6677;--line:#e4dfd6;
+  --field:#fbfaf7;--chip:#eef2f9;--seg:#d9dfeb;--focus:#2b6be0;
+  --shadow:0 1px 2px rgba(29,58,110,.06),0 6px 20px rgba(29,58,110,.07);
 }
 html[data-theme="dark"]{
-  --bg:#11151d;--card:#1a202b;--ink:#e9ecf2;--muted:#a3acbd;--line:#2d3544;
-  --field:#141922;--chip:#232c3c;--chip-ink:#cfdcf5;--focus:#7aa7ff;--green:#5cc082;
-  --shadow:none;
+  --blue-ink:#cfdcf5;--accent:#4d74bd;--bg:#11151d;--card:#1a202b;--ink:#e9ecf2;--muted:#a3acbd;--line:#2d3544;
+  --field:#141922;--chip:#232c3c;--seg:#2f3a4e;--focus:#7aa7ff;--green:#4fb877;--green-soft:#173222;--shadow:none;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
 
-/* Header + sticky progress */
-header{background:var(--blue);color:#fff;padding:22px 18px 20px}
-.top{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.tulip{width:38px;height:38px;flex:none;background:#fff;border-radius:50%;padding:5px}
-h1{font-size:24px;line-height:1.2;margin:0;font-weight:700;flex:1}
-.theme{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;min-width:44px;min-height:44px;display:grid;place-items:center}
-.theme svg{width:22px;height:22px}
-.progress{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px 18px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.progress .in{max-width:720px;margin:0 auto}
-.ptext{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
-.ptext span:last-child{font-weight:500;opacity:.85}
-.bar{height:8px;background:rgba(255,255,255,.22);border-radius:99px;margin-top:7px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .3s}
+/* ---------- Top bar (sticky): title, sections button, progress ---------- */
+.top{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.top .in{max-width:680px;margin:0 auto;padding:10px 14px 12px}
+.brand{display:flex;align-items:center;gap:10px}
+.tulip{width:34px;height:34px;flex:none;background:#fff;border-radius:50%;padding:4px}
+.brand h1{font-size:18px;line-height:1.2;margin:0;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#allBtn{padding:0 11px;font-size:14px}
+@media (max-width:429px){body.insec .brand .full{display:none}}
+@media (max-width:340px){#allBtn .lbl{display:none}}
+.ibtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:15px;font-weight:600}
+.ibtn svg{width:20px;height:20px;flex:none}
+.prog{margin-top:10px}
+.prog .row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;opacity:.95}
+.prog .row span:last-child{font-weight:500;opacity:.85}
+.segs{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:7px}
+.segs i{height:7px;border-radius:9px;background:rgba(255,255,255,.22);transition:background .25s}
+.segs i.on{background:#8fd3a8}
+.segs i.cur{background:#fff}
 
-main{max-width:720px;margin:0 auto;padding:18px 14px 40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin:0 0 16px;box-shadow:var(--shadow);scroll-margin-top:84px}
-.q{scroll-margin-top:84px}
-.intro p{margin:0 0 10px}
-.intro p:last-child{margin:0;color:var(--muted)}
+/* ---------- Views ---------- */
+main{max-width:680px;margin:0 auto;padding:18px 14px 120px}
+.view{animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+h2{font-size:24px;line-height:1.25;margin:0;font-weight:800;letter-spacing:-.01em}
+h2:focus{outline:none}
+.lead{color:var(--muted);margin:6px 0 0}
 
-/* Sections */
-.sec-h{display:flex;align-items:center;gap:12px;margin:0 0 6px}
-.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--chip);color:var(--chip-ink);display:grid;place-items:center;font-weight:700;font-size:16px}
-.sec-h h2{font-size:20px;line-height:1.25;margin:0;flex:1}
-.done{display:none;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--green);white-space:nowrap}
-.done svg{width:18px;height:18px}
-section.is-done .done{display:inline-flex}
-section.is-done .num{background:var(--green);color:#fff}
+/* Welcome */
+.hero{text-align:center;padding:30px 20px 26px}
+.hero .big{width:72px;height:72px;margin:0 auto 14px;background:#fdecee;border-radius:50%;padding:12px}
+html[data-theme="dark"] .hero .big{background:#3a1d22}
+.hero p{margin:12px 0 0}
+.how{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.how li{display:flex;gap:14px;align-items:flex-start}
+.how .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--chip);color:var(--blue-ink);display:grid;place-items:center}
+.how .ic svg{width:22px;height:22px}
+.how b{display:block}
+.how span{color:var(--muted);font-size:16px}
+.resume{display:flex;align-items:center;gap:14px}
+.ring{--p:0;flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;
+  background:radial-gradient(closest-side,var(--card) 76%,transparent 78% 100%),conic-gradient(var(--green) calc(var(--p)*1%),var(--seg) 0)}
 
-.q{margin-top:18px}
-.q>label,.q>.lab{display:block;font-weight:600;margin-bottom:6px}
-.hint{display:block;font-weight:400;color:var(--muted);font-size:15px;margin-top:1px}
+/* Section */
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+html[data-theme="dark"] .kicker{color:#9fbaf0}
+.sec-head{margin-bottom:4px}
+.sec-head h2{margin-top:6px}
+.count{display:inline-block;margin-top:12px;font-size:14px;font-weight:600;color:var(--muted);background:var(--chip);border-radius:999px;padding:4px 12px}
+.count.ok{background:var(--green-soft);color:var(--green)}
+.q{padding:18px 0 0;margin-top:18px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0;margin-top:6px}
+.q>label,.q>.lab{display:block;font-weight:700;margin-bottom:8px;line-height:1.4}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:15px;margin-top:2px}
 input[type=text],input[type=tel],input[type=date],textarea{
   width:100%;font-size:16px;background:var(--field);border:1.5px solid var(--line);border-radius:12px;
-  padding:11px 12px;min-height:48px;transition:border-color .15s}
-textarea{min-height:96px;resize:vertical;line-height:1.5}
-input:focus,textarea:focus{border-color:var(--focus);outline:none}
+  padding:12px 13px;min-height:50px;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:100px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus{border-color:var(--focus);outline:none;box-shadow:0 0 0 3px rgba(43,107,224,.15)}
+::placeholder{color:var(--muted);opacity:.6}
 html[data-theme="dark"] input[type=date]{color-scheme:dark}
-
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:16px;font-weight:500}
-.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
-html[data-theme="dark"] .chip[aria-pressed="true"]{background:#3d63a8;border-color:#3d63a8}
+.chip{min-height:46px;padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:16px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip svg{width:16px;height:16px;display:none}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip[aria-pressed="true"] svg{display:block}
 
 /* Medicines */
 .meds{display:grid;gap:10px}
-.med{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
-.med b{font-size:15px;color:var(--muted);padding-top:12px;text-align:center}
+.med{position:relative;display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+.med b{font-size:15px;color:var(--muted);padding-top:13px;text-align:center}
 .med .f{display:grid;grid-template-columns:.8fr 1.2fr;gap:8px}
 .med .f input:first-of-type{grid-column:1/-1}
 .med input{background:var(--card)}
-.medhead{display:none}
-@media (min-width:620px){
-  .med .f{grid-template-columns:1.4fr 1fr 1.2fr}
-  .med .f input:first-of-type{grid-column:auto}
-  .medhead{display:grid;grid-template-columns:28px 1.4fr 1fr 1.2fr;gap:8px;font-size:14px;font-weight:600;color:var(--muted);padding:0 10px 0 18px}
-}
-.med{position:relative}
-.sr-m{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.add{margin-top:10px;width:100%;min-height:48px;border:1.5px dashed var(--line);background:transparent;border-radius:14px;font-weight:600;color:var(--accent)}
+html[data-theme="dark"] .add{color:#9fbaf0}
 
-/* Send area */
-.send h2{font-size:20px;margin:0 0 6px}
-.send p{margin:0 0 14px;color:var(--muted)}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:17px;padding:10px 16px;margin-top:10px}
+/* Buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:17px;padding:10px 16px}
 .btn svg{width:22px;height:22px;flex:none}
-.btn.submit{background:var(--blue);border-color:var(--blue);color:#fff;min-height:56px;font-size:18px;margin-top:0}
-html[data-theme="dark"] .btn.submit{background:#3d63a8;border-color:#3d63a8}
-.btn.submit[disabled]{opacity:.7;cursor:wait}
-.or{text-align:center;color:var(--muted);font-size:15px;margin:14px 0 0}
-.thanks{display:none;background:#e7f4ec;color:#1d5a35;border:1px solid #bfe1cb;border-radius:14px;padding:16px;margin:0 0 14px}
-html[data-theme="dark"] .thanks{background:#16301f;color:#bfe8cd;border-color:#2e5a40}
-.thanks.on{display:block}
-.thanks b{display:block;font-size:18px;margin-bottom:4px}
-::placeholder{color:var(--muted);opacity:.6}
-.btn.clear{color:#b42318;border-color:#f0c9c4;background:transparent}
-.btn.clear.armed{background:#b42318;border-color:#b42318;color:#fff}
-#preview{display:none;margin-top:14px}
-#preview.on{display:block}
-#previewText{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;line-height:1.5;max-height:60vh;overflow:auto;margin:0}
-.status{font-size:14px;color:var(--muted);text-align:center;margin-top:14px;min-height:20px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#1f2633;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;opacity:0;visibility:hidden;transition:.25s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary[disabled]{opacity:.7;cursor:wait}
+.btn.big{min-height:58px;font-size:18px}
+.btn+.btn{margin-top:10px}
+.link{background:none;border:0;color:var(--muted);font-weight:600;min-height:44px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+
+/* Bottom navigation (hidden while the keyboard is open) */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.nav .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.nav .back{flex:none;width:auto;padding:0 16px}
+.nav .next{flex:1}
+body.kb .nav{display:none}
+
+/* Review */
+.list{list-style:none;margin:0;padding:0}
+.list li+li{border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:14px 2px;text-align:left;min-height:64px}
+.dot{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--chip);color:var(--blue-ink)}
+.dot svg{width:18px;height:18px}
+.item.on .dot{background:var(--green);color:#fff}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-weight:700}
+.item .t span{font-size:15px;color:var(--muted)}
+.item.on .t span{color:var(--green)}
+.chev{width:20px;height:20px;color:var(--muted);flex:none}
+#previewText{white-space:pre-wrap;word-break:break-word;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;line-height:1.5;max-height:55vh;overflow:auto;margin:12px 0 0}
+.status{font-size:15px;color:#b42318;text-align:center;margin-top:12px}
+html[data-theme="dark"] .status{color:#ff9d92}
+.clearrow{text-align:center;margin-top:6px}
+.link.armed{color:#fff;background:#b42318;border-radius:10px;text-decoration:none;padding:0 14px}
+
+/* Done */
+.done-ic{width:84px;height:84px;margin:6px auto 16px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;animation:pop .4s ease-out}
+.done-ic svg{width:44px;height:44px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#1f2633;color:#fff;padding:12px 18px;border-radius:12px;font-size:16px;opacity:0;visibility:hidden;transition:.25s;z-index:20;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
-footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="top">
-    <svg class="tulip" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 34v24" stroke="#2f7d4a" stroke-width="4" stroke-linecap="round"/><path d="M32 50c-6-8-14-9-18-8 3 6 10 10 18 8z" fill="#3b9a5c"/><path d="M18 12l7 8 7-12 7 12 7-8v14c0 8-6 14-14 14s-14-6-14-14z" fill="#e0283c"/></svg>
-    <h1>Care notes for Mum</h1>
-    <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"></button>
-  </div>
-</header>
-<div class="progress" role="status" aria-live="polite">
+<div class="top">
   <div class="in">
-    <div class="ptext"><span id="ptext">0 of 12 sections started</span><span id="saved"></span></div>
-    <div class="bar"><i id="pbar"></i></div>
+    <div class="brand">
+      <svg class="tulip" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 34v24" stroke="#2f7d4a" stroke-width="4" stroke-linecap="round"/><path d="M32 50c-6-8-14-9-18-8 3 6 10 10 18 8z" fill="#3b9a5c"/><path d="M18 12l7 8 7-12 7 12 7-8v14c0 8-6 14-14 14s-14-6-14-14z" fill="#e0283c"/></svg>
+      <h1>Care notes<span class="full"> for Mum</span></h1>
+      <button class="ibtn" id="allBtn" type="button" aria-label="Sections" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span class="lbl">Sections</span></button>
+      <button class="ibtn" id="theme" type="button" aria-label="Switch to dark mode"></button>
+    </div>
+    <div class="prog" aria-live="polite">
+      <div class="row"><span id="ptext">0 of 12 sections started</span><span id="saved"></span></div>
+      <div class="segs" id="segs" aria-hidden="true"></div>
+    </div>
   </div>
 </div>
 
-<main>
-  <div class="card intro">
-    <p><strong>Thank you</strong> for the six months of care you have given Mum. Nobody knows her day-to-day care better than you, and we would love to keep everything you have learned.</p>
-    <p>Please skip anything that does not apply. Short answers are fine.</p>
-    <p>Your answers save on this phone as you type, so you can close the page and finish later.</p>
-  </div>
+<main id="app"></main>
 
-  <form id="form" autocomplete="off" onsubmit="return false"></form>
-
-  <div class="card send">
-    <h2>When you are ready</h2>
-    <p>Tap Submit to send your answers to the family. If you add more later, just tap Submit again.</p>
-    <div class="thanks" id="thanks" role="status" aria-live="polite"></div>
-    <button class="btn submit" id="submit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span>Submit my answers</span></button>
-    <button class="btn" id="prevBtn" type="button" aria-expanded="false" aria-controls="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview my answers</span></button>
-    <div id="preview"><pre id="previewText"></pre></div>
-    <button class="btn clear" id="clear" type="button">Clear form</button>
-    <div class="status" id="status"></div>
+<nav class="nav" id="nav" hidden>
+  <div class="in">
+    <button class="btn back" id="backBtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+    <button class="btn primary next" id="nextBtn" type="button"></button>
   </div>
-</main>
-<footer>Made with love for Mum's care.</footer>
+</nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ===== Settings you can edit ===== */
-const SAVE_URL  = 'save.php';          // Server copy of the answers. Set to '' to keep answers only on the phone.
+const SAVE_URL = 'save.php';   // Where answers are saved and emailed from. Set to '' to keep answers only on the phone.
 /* ================================ */
 
 const KEY = 'careNotesMum.v1';
@@ -317,95 +341,80 @@ const PH = {
 };
 const ph = id => PH[id] ? ` placeholder="${esc(PH[id])}"` : '';
 
-/* ---------- State ---------- */
+/* One line under each section title */
+const ABOUT = [
+  'A few details about you.',
+  'How you checked and managed her blood pressure.',
+  'What she takes, when, and how.',
+  'The exercises that keep her moving.',
+  'How she gets around, and how to keep her safe.',
+  'Getting ready for the day, bathing and the toilet.',
+  'The shaking, stiffness and cramps.',
+  'Meals, drinks and swallowing.',
+  'How she sleeps.',
+  'The things that make her happy.',
+  'What is hard for her, and what helps.',
+  'What you have seen over six months, and what comes next.',
+];
+
+/* ---------- Icons ---------- */
+const I = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  steps:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>',
+  skip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/></svg>',
+  tulip:'<svg class="big" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 34v24" stroke="#2f7d4a" stroke-width="4" stroke-linecap="round"/><path d="M32 50c-6-8-14-9-18-8 3 6 10 10 18 8z" fill="#3b9a5c"/><path d="M18 12l7 8 7-12 7 12 7-8v14c0 8-6 14-14 14s-14-6-14-14z" fill="#e0283c"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+};
+
+/* ---------- State (saved on the phone) ---------- */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S = load();
 function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.a) return s; }catch(e){}
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.a){ s.meds = s.meds||[]; return s; } }catch(e){}
   return {id:newId(), a:{}, meds:[]};
 }
 function newId(){
-  const b = new Uint8Array(12); (crypto||window.msCrypto).getRandomValues(b);
+  const b = new Uint8Array(12); crypto.getRandomValues(b);
   return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 }
 function persist(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); flashSaved(); }
-  catch(e){ setStatus('This phone could not save. Please send your answers soon.'); }
+  catch(e){ toast('This phone could not save. Please submit your answers soon.'); }
 }
-
-/* ---------- Build the form ---------- */
-const $ = s=>document.querySelector(s);
-const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-
-function buildForm(){
-  let html = '';
-  SECTIONS.forEach((sec,i)=>{
-    html += `<section class="card" id="s${i+1}" aria-labelledby="h${i+1}">
-      <div class="sec-h"><span class="num">${i+1}</span><h2 id="h${i+1}">${esc(sec.title)}</h2><span class="done">${CHECK}Done</span></div>`;
-    sec.q.forEach(q=>{ html += field(q); });
-    html += '</section>';
-  });
-  $('#form').innerHTML = html;
-}
-function hint(q){ return q.hint ? `<span class="hint">${esc(q.hint)}</span>` : ''; }
-function field(q){
-  const v = esc(S.a[q.id]||'');
-  if(q.type==='chips'){
-    return `<div class="q" role="group" aria-labelledby="l_${q.id}"><span class="lab" id="l_${q.id}">${esc(q.label)}${hint(q)}</span>
-      <div class="chips">${q.options.map(o=>`<button type="button" class="chip" data-chip="${q.id}" data-val="${esc(o)}" aria-pressed="${S.a[q.id]===o}">${esc(o)}</button>`).join('')}</div></div>`;
-  }
-  if(q.type==='meds'){
-    let rows = '';
-    for(let r=0;r<MED_ROWS;r++){
-      const m = S.meds[r]||{};
-      rows += `<div class="med"><b aria-hidden="true">${r+1}</b><div class="f">
-        <label class="sr-m" for="m${r}n">Medicine ${r+1}</label><input type="text" id="m${r}n" data-med="${r}" data-k="n" value="${esc(m.n||'')}" placeholder="${r?'Medicine':'Medicine, e.g. Madopar'}">
-        <label class="sr-m" for="m${r}d">Dose</label><input type="text" id="m${r}d" data-med="${r}" data-k="d" value="${esc(m.d||'')}" placeholder="${r?'Dose':'e.g. 125 mg'}">
-        <label class="sr-m" for="m${r}t">Times</label><input type="text" id="m${r}t" data-med="${r}" data-k="t" value="${esc(m.t||'')}" placeholder="${r?'Times':'e.g. 7am, 1pm, 7pm'}">
-      </div></div>`;
-    }
-    return `<div class="q"><span class="lab">${esc(q.label)}${hint(q)}</span>
-      <div class="medhead" aria-hidden="true"><span></span><span>Medicine</span><span>Dose</span><span>Times</span></div>
-      <div class="meds">${rows}</div></div>`;
-  }
-  const lab = `<label for="f_${q.id}">${esc(q.label)}${hint(q)}</label>`;
-  if(q.type==='area') return `<div class="q">${lab}<textarea id="f_${q.id}" data-f="${q.id}" rows="3"${ph(q.id)}>${v}</textarea></div>`;
-  const type = q.type==='date' ? 'date' : q.type==='tel' ? 'tel' : 'text';
-  return `<div class="q">${lab}<input type="${type}" id="f_${q.id}" data-f="${q.id}" value="${v}"${ph(q.id)}${type==='tel'?' inputmode="tel" autocomplete="tel"':''}></div>`;
+let savedT;
+function flashSaved(){
+  $('#saved').textContent = '✓ Saved';
+  clearTimeout(savedT); savedT = setTimeout(()=>{ $('#saved').textContent=''; }, 1800);
 }
 
 /* ---------- Answers ---------- */
+const N = SECTIONS.length;
 const filled = v => typeof v==='string' && v.trim()!=='';
-function medsFilled(){ return S.meds.some(m=>m && (filled(m.n)||filled(m.d)||filled(m.t))); }
-function sectionStarted(sec){
-  return sec.q.some(q => q.type==='meds' ? medsFilled() : filled(S.a[q.id]));
+const medFilled = m => m && (filled(m.n)||filled(m.d)||filled(m.t));
+function answeredIn(sec){
+  return sec.q.filter(q => q.type==='meds' ? S.meds.some(medFilled) : filled(S.a[q.id])).length;
 }
-function updateProgress(){
-  let n = 0;
-  SECTIONS.forEach((sec,i)=>{
-    const on = sectionStarted(sec); if(on) n++;
-    document.getElementById('s'+(i+1)).classList.toggle('is-done', on);
-  });
-  $('#ptext').textContent = `${n} of ${SECTIONS.length} sections started`;
-  $('#pbar').style.width = (n/SECTIONS.length*100)+'%';
-  if($('#preview').classList.contains('on')) $('#previewText').textContent = buildText();
-}
+const started = sec => answeredIn(sec) > 0;
+const startedCount = () => SECTIONS.filter(started).length;
 
 function fmtDate(v){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
   const [y,m,d] = v.split('-').map(Number);
   return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 }
-/* Answers as sections of {q, a}, used for the text and for the server copy */
 function answers(){
   return SECTIONS.map((sec,i)=>{
     const items = [];
     sec.q.forEach(q=>{
       if(q.type==='meds'){
-        S.meds.forEach((m,r)=>{
-          if(m && (filled(m.n)||filled(m.d)||filled(m.t)))
-            items.push({q:'Medicine '+(r+1), a:[m.n,m.d,m.t].map(x=>(x||'').trim()).filter(Boolean).join(' · ')});
-        });
+        S.meds.forEach((m,r)=>{ if(medFilled(m)) items.push({q:'Medicine '+(r+1), a:[m.n,m.d,m.t].map(x=>(x||'').trim()).filter(Boolean).join(' · ')}); });
       } else if(filled(S.a[q.id])){
         items.push({q:q.label, a:q.type==='date' ? fmtDate(S.a[q.id]) : S.a[q.id].trim()});
       }
@@ -416,44 +425,17 @@ function answers(){
 function buildText(){
   const out = ['CARE NOTES FOR MUM'];
   if(filled(S.a.name)) out.push('From ' + S.a.name.trim());
-  let any = false;
   answers().forEach(sec=>{
     if(!sec.items.length) return;
-    any = true;
     out.push('', `${sec.n}. ${sec.title.toUpperCase()}`);
-    sec.items.forEach(it=>{
-      out.push(it.a.includes('\n') ? `${it.q}:\n${it.a}` : `${it.q}: ${it.a}`);
-    });
+    sec.items.forEach(it=> out.push(it.a.includes('\n') ? `${it.q}:\n${it.a}` : `${it.q}: ${it.a}`));
   });
-  if(!any) out.push('', '(No answers yet)');
+  if(out.length < 3) out.push('', '(No answers yet)');
   return out.join('\n');
 }
 
-/* ---------- Typing, tapping, saving ---------- */
-let saveTimer;
-function changed(){ persist(); updateProgress(); queueServer(); }
-$('#form').addEventListener('input', e=>{
-  const t = e.target;
-  if(t.dataset.f){ S.a[t.dataset.f] = t.value; }
-  else if(t.dataset.med){ const r=+t.dataset.med; S.meds[r] = Object.assign({}, S.meds[r], {[t.dataset.k]:t.value}); }
-  else return;
-  changed();
-});
-$('#form').addEventListener('click', e=>{
-  const b = e.target.closest('[data-chip]'); if(!b) return;
-  const id = b.dataset.chip, val = b.dataset.val;
-  S.a[id] = S.a[id]===val ? '' : val;           // tap again to unselect
-  b.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', String(S.a[id]===c.dataset.val)));
-  changed();
-});
-let savedT;
-function flashSaved(){
-  $('#saved').textContent = 'Saved';
-  clearTimeout(savedT); savedT = setTimeout(()=>{ $('#saved').textContent=''; }, 1800);
-}
-
-/* Server copy (so the family can read the answers even before they are sent) */
-let pending = false, sending = false;
+/* ---------- Server copy: saved as she types, emailed when she submits ---------- */
+let pending = false, sending = false, saveTimer;
 function queueServer(sent){
   if(!SAVE_URL) return Promise.resolve(false);
   pending = true; clearTimeout(saveTimer);
@@ -466,9 +448,8 @@ async function pushServer(sent){
   if(sending && !sent){ saveTimer = setTimeout(()=>pushServer(false), 1500); return false; }
   sending = true; pending = false;
   try{
-    const started = SECTIONS.filter(sectionStarted).length;
     const r = await fetch(SAVE_URL, {method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
-      body: JSON.stringify({id:S.id, name:(S.a.name||'').trim(), started, sent:!!sent, view:answers(), data:{a:S.a, meds:S.meds}})});
+      body: JSON.stringify({id:S.id, name:(S.a.name||'').trim(), started:startedCount(), sent:!!sent, view:answers(), data:{a:S.a, meds:S.meds}})});
     if(!r.ok) throw 0;
     return await r.json().catch(()=>({ok:true}));
   }catch(e){ pending = true; return false; }
@@ -477,60 +458,238 @@ async function pushServer(sent){
 window.addEventListener('online', ()=>{ if(pending) pushServer(false); });
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && pending) pushServer(false); });
 
-/* ---------- Buttons ---------- */
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2600); }
-function setStatus(msg){ $('#status').textContent = msg; }
+/* ---------- Fields ---------- */
+function hint(q){ return q.hint ? `<span class="hint">${esc(q.hint)}</span>` : ''; }
+function medRowsShown(){
+  let last = -1; S.meds.forEach((m,i)=>{ if(medFilled(m)) last = i; });
+  return Math.min(MED_ROWS, Math.max(S.medRows||3, last+1));
+}
+function medRow(r){
+  const m = S.meds[r]||{};
+  return `<div class="med"><b aria-hidden="true">${r+1}</b><div class="f">
+    <label class="sr" for="m${r}n">Medicine ${r+1}</label><input type="text" id="m${r}n" data-med="${r}" data-k="n" value="${esc(m.n||'')}" placeholder="${r?'Medicine':'Medicine, e.g. Madopar'}">
+    <label class="sr" for="m${r}d">Dose</label><input type="text" id="m${r}d" data-med="${r}" data-k="d" value="${esc(m.d||'')}" placeholder="${r?'Dose':'e.g. 125 mg'}">
+    <label class="sr" for="m${r}t">Times</label><input type="text" id="m${r}t" data-med="${r}" data-k="t" value="${esc(m.t||'')}" placeholder="${r?'Times':'e.g. 7am, 1pm, 7pm'}">
+  </div></div>`;
+}
+function field(q){
+  const v = esc(S.a[q.id]||'');
+  if(q.type==='chips'){
+    return `<div class="q" role="group" aria-labelledby="l_${q.id}"><span class="lab" id="l_${q.id}">${esc(q.label)}${hint(q)}</span>
+      <div class="chips">${q.options.map(o=>`<button type="button" class="chip" data-chip="${q.id}" data-val="${esc(o)}" aria-pressed="${S.a[q.id]===o}">${I.check}${esc(o)}</button>`).join('')}</div></div>`;
+  }
+  if(q.type==='meds'){
+    const n = medRowsShown();
+    let rows = ''; for(let r=0;r<n;r++) rows += medRow(r);
+    return `<div class="q"><span class="lab">${esc(q.label)}<span class="hint">Medicine, dose and times. Add as many as she takes.</span></span>
+      <div class="meds" id="meds">${rows}</div>
+      ${n<MED_ROWS?'<button type="button" class="add" id="addMed">+ Add another medicine</button>':''}</div>`;
+  }
+  const lab = `<label for="f_${q.id}">${esc(q.label)}${hint(q)}</label>`;
+  if(q.type==='area') return `<div class="q">${lab}<textarea id="f_${q.id}" data-f="${q.id}" rows="3"${ph(q.id)}>${v}</textarea></div>`;
+  const type = q.type==='date' ? 'date' : q.type==='tel' ? 'tel' : 'text';
+  return `<div class="q">${lab}<input type="${type}" id="f_${q.id}" data-f="${q.id}" value="${v}"${ph(q.id)}${type==='tel'?' inputmode="tel" autocomplete="tel"':''}></div>`;
+}
 
-function anyAnswer(){ return SECTIONS.some(sectionStarted); }
-$('#submit').addEventListener('click', async ()=>{
-  const b = $('#submit'), th = $('#thanks');
-  if(!anyAnswer()){ toast('Please fill in at least one answer first'); return; }
-  if(!SAVE_URL){ setStatus('Submitting is switched off. Please use WhatsApp below.'); return; }
-  b.disabled = true; b.querySelector('span').textContent = 'Sending…'; setStatus('');
+/* ---------- Screens ---------- */
+let view = 'start';
+function route(){
+  const h = location.hash.slice(1);
+  const m = /^s(\d+)$/.exec(h);
+  view = (m && +m[1]>=1 && +m[1]<=N) ? +m[1] : (h==='review'||h==='done') ? h : 'start';
+  render();
+}
+function go(v){ const h = typeof v==='number' ? 's'+v : v; if(location.hash.slice(1)===h) render(); else location.hash = h; }
+
+function render(){
+  const app = $('#app');
+  if(view==='start') app.innerHTML = startView();
+  else if(view==='review') app.innerHTML = reviewView();
+  else if(view==='done') app.innerHTML = doneView();
+  else app.innerHTML = sectionView(view);
+  app.firstElementChild.classList.add('view');
+  if(typeof view==='number'){ S.pos = view; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  updateChrome();
+  window.scrollTo(0,0);
+  const h = app.querySelector('h2'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
+}
+
+function startView(){
+  const n = startedCount();
+  const back = n > 0;
+  const resumeAt = S.pos || 1;
+  return `<div>
+    <div class="card hero">
+      ${I.tulip}
+      <h2>${back ? 'Welcome back' : 'Thank you for caring for Mum'}</h2>
+      <p>${back ? 'Your answers are saved. Carry on whenever you are ready.' : 'For six months you have looked after her every day. Nobody knows her care better than you. Please share what you have learned, so it is never lost.'}</p>
+    </div>
+    ${back ? `<div class="card resume">
+        <div class="ring" style="--p:${Math.round(n/N*100)}">${n}/${N}</div>
+        <div><b>${n} of ${N} sections started</b><div class="lead" style="margin:2px 0 0">Next up: ${esc(SECTIONS[resumeAt-1].title)}</div></div>
+      </div>` : `<div class="card"><ul class="how">
+        <li><span class="ic">${I.steps}</span><div><b>12 short sections</b><span>One at a time, about Mum's daily care.</span></div></li>
+        <li><span class="ic">${I.skip}</span><div><b>Skip anything</b><span>If a question does not apply, just leave it empty.</span></div></li>
+        <li><span class="ic">${I.save}</span><div><b>Saves as you type</b><span>Close the page any time and finish later.</span></div></li>
+      </ul></div>`}
+    <button class="btn primary big" type="button" data-go="${back ? resumeAt : 1}">${back ? 'Continue' : 'Start'}${I.next}</button>
+    ${back ? '<button class="btn" type="button" data-go="review">See all sections</button>' : ''}
+  </div>`;
+}
+
+function sectionView(n){
+  const sec = SECTIONS[n-1], a = answeredIn(sec), t = sec.q.length;
+  return `<div><div class="card">
+    <div class="sec-head">
+      <span class="kicker">Section ${n} of ${N}</span>
+      <h2>${esc(sec.title)}</h2>
+      <p class="lead">${esc(ABOUT[n-1]||'')}</p>
+      <span class="count${a?' ok':''}" id="count">${countText(a,t)}</span>
+    </div>
+    <form autocomplete="off" onsubmit="return false">${sec.q.map(field).join('')}</form>
+  </div></div>`;
+}
+function countText(a,t){ return a ? `${a} of ${t} answered` : `${t} questions · skip any that do not apply`; }
+
+function reviewView(){
+  const n = startedCount();
+  const rows = SECTIONS.map((sec,i)=>{
+    const a = answeredIn(sec);
+    return `<li><button type="button" class="item${a?' on':''}" data-go="${i+1}">
+      <span class="dot">${a ? I.check : i+1}</span>
+      <span class="t"><b>${esc(sec.title)}</b><span>${a ? `${a} of ${sec.q.length} answered` : 'Not started'}</span></span>${I.chev}
+    </button></li>`;
+  }).join('');
+  return `<div>
+    <div class="card">
+      <h2>Review and submit</h2>
+      <p class="lead">${n===N ? 'You have started every section. Thank you!' : n ? `You have started ${n} of ${N} sections. Tap any section to add more, or submit now and add more later.` : 'Tap a section to begin.'}</p>
+      <ul class="list" style="margin-top:10px">${rows}</ul>
+    </div>
+    <button class="btn primary big" id="submit" type="button">${I.send}<span>Submit my answers</span></button>
+    <button class="btn" id="prevBtn" type="button" aria-expanded="false" aria-controls="previewText">${I.eye}<span>Preview my answers</span></button>
+    <pre id="previewText" hidden></pre>
+    <div class="status" id="status" role="alert"></div>
+    <div class="clearrow"><button class="link" id="clear" type="button">Clear form and start again</button></div>
+  </div>`;
+}
+
+function doneView(){
+  const name = filled(S.a.name) ? ', ' + esc(S.a.name.trim().split(/\s+/)[0]) : '';
+  return `<div><div class="card hero">
+    <div class="done-ic">${I.check}</div>
+    <h2>Thank you${name}!</h2>
+    <p>Your answers have been sent to the family. What you have shared will help Mum for a long time.</p>
+    <p class="lead">Remembered something else? Add it any time and submit again.</p>
+  </div>
+  <button class="btn" type="button" data-go="review">Back to my answers</button></div>`;
+}
+
+/* Top progress + bottom navigation for the current screen */
+function updateChrome(){
+  const n = startedCount();
+  const segs = SECTIONS.map((sec,i)=>`<i class="${started(sec)?'on':''}${view===i+1?' cur':''}"></i>`).join('');
+  $('#segs').innerHTML = segs;
+  $('#ptext').textContent = typeof view==='number' ? `Section ${view} of ${N} · ${n} started` : `${n} of ${N} sections started`;
+  $('#allBtn').hidden = !(typeof view==='number');
+  document.body.classList.toggle('insec', typeof view==='number');
+  const nav = $('#nav'), next = $('#nextBtn');
+  nav.hidden = !(typeof view==='number');
+  if(typeof view==='number'){
+    const a = answeredIn(SECTIONS[view-1]);
+    next.innerHTML = view===N ? `Review and submit${I.next}` : a ? `Next${I.next}` : `Skip for now${I.next}`;
+  }
+}
+function updateCount(){
+  if(typeof view!=='number') return;
+  const sec = SECTIONS[view-1], a = answeredIn(sec), c = $('#count');
+  if(c){ c.textContent = countText(a, sec.q.length); c.classList.toggle('ok', a>0); }
+  updateChrome();
+}
+
+/* ---------- Events ---------- */
+function changed(){ persist(); updateCount(); queueServer(); }
+$('#app').addEventListener('input', e=>{
+  const t = e.target;
+  if(t.dataset.f){ S.a[t.dataset.f] = t.value; }
+  else if(t.dataset.med){ const r=+t.dataset.med; S.meds[r] = Object.assign({}, S.meds[r], {[t.dataset.k]:t.value}); }
+  else return;
+  changed();
+});
+$('#app').addEventListener('click', e=>{
+  const chip = e.target.closest('[data-chip]');
+  if(chip){
+    const id = chip.dataset.chip, val = chip.dataset.val;
+    S.a[id] = S.a[id]===val ? '' : val;                      // tap again to unselect
+    chip.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', String(S.a[id]===c.dataset.val)));
+    changed(); return;
+  }
+  const g = e.target.closest('[data-go]');
+  if(g){ const v = g.dataset.go; go(/^\d+$/.test(v) ? +v : v); return; }
+  if(e.target.closest('#addMed')){
+    const n = medRowsShown(); S.medRows = n+1; persist();
+    $('#meds').insertAdjacentHTML('beforeend', medRow(n));
+    if(n+1 >= MED_ROWS) $('#addMed').remove();
+    $('#m'+n+'n').focus(); return;
+  }
+  if(e.target.closest('#submit')) return submit();
+  if(e.target.closest('#prevBtn')){
+    const p = $('#previewText'), on = p.hidden;
+    p.hidden = !on; p.textContent = buildText();
+    $('#prevBtn').setAttribute('aria-expanded', String(on));
+    $('#prevBtn span').textContent = on ? 'Hide preview' : 'Preview my answers';
+    return;
+  }
+  if(e.target.closest('#clear')) return clearForm(e.target.closest('#clear'));
+});
+$('#nextBtn').addEventListener('click', ()=>{ if(typeof view==='number') go(view===N ? 'review' : view+1); });
+$('#backBtn').addEventListener('click', ()=>{ if(typeof view==='number') go(view===1 ? 'start' : view-1); });
+$('#allBtn').addEventListener('click', ()=>go('review'));
+window.addEventListener('hashchange', route);
+
+async function submit(){
+  const b = $('#submit');
+  if(!startedCount()){ toast('Please fill in at least one answer first'); return; }
+  if(!SAVE_URL){ $('#status').textContent = 'Submitting is switched off on this page.'; return; }
+  b.disabled = true; b.querySelector('span').textContent = 'Sending…'; $('#status').textContent = '';
   const res = await queueServer(true);
   b.disabled = false; b.querySelector('span').textContent = 'Submit my answers';
-  if(res && res.ok){
-    S.submittedAt = Date.now(); persist();
-    th.innerHTML = '<b>Thank you! Your answers have been sent.</b>The family has received them. If you remember anything else, add it and tap Submit again.';
-    th.classList.add('on'); th.scrollIntoView({behavior:'smooth', block:'center'});
-  } else {
-    th.classList.remove('on');
-    setStatus('Could not send just now. Please check your internet and tap Submit again. Your answers are still saved on this phone.');
-  }
-});
-
-$('#prevBtn').addEventListener('click', ()=>{
-  const p = $('#preview'), on = !p.classList.contains('on');
-  p.classList.toggle('on', on);
-  $('#prevBtn').setAttribute('aria-expanded', String(on));
-  $('#prevBtn span').textContent = on ? 'Hide preview' : 'Preview my answers';
-  if(on){ $('#previewText').textContent = buildText(); p.scrollIntoView({behavior:'smooth', block:'nearest'}); }
-});
+  if(res && res.ok){ S.submittedAt = Date.now(); persist(); go('done'); }
+  else $('#status').textContent = 'Could not send just now. Please check your internet and tap Submit again. Your answers are still saved on this phone.';
+}
 
 let armT;
-$('#clear').addEventListener('click', ()=>{
-  const b = $('#clear');
+function clearForm(b){
   if(!b.classList.contains('armed')){
     b.classList.add('armed'); b.textContent = 'Tap again to clear everything';
-    armT = setTimeout(()=>{ b.classList.remove('armed'); b.textContent='Clear form'; }, 4000);
+    armT = setTimeout(()=>{ b.classList.remove('armed'); b.textContent='Clear form and start again'; }, 4000);
     return;
   }
   clearTimeout(armT); clearTimeout(saveTimer);
   S = {id:newId(), a:{}, meds:[]};       // a fresh copy; the earlier server copy is kept for the family
   try{ localStorage.removeItem(KEY); }catch(e){}
-  buildForm(); updateProgress();
-  b.classList.remove('armed'); b.textContent = 'Clear form';
-  setStatus('');
-  window.scrollTo({top:0}); toast('The form is cleared');
-});
+  toast('The form is cleared'); go('start');
+}
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2600); }
+
+/* Hide the bottom buttons while the phone keyboard is open, so they never cover the typing */
+if(window.visualViewport){
+  const base = { h: window.innerHeight };
+  visualViewport.addEventListener('resize', ()=>{
+    const ae = document.activeElement;
+    const typing = ae && (ae.tagName==='TEXTAREA' || (ae.tagName==='INPUT' && ae.type!=='date'));
+    document.body.classList.toggle('kb', typing && visualViewport.height < base.h * 0.78);
+    if(!typing || visualViewport.height >= base.h * 0.9) base.h = Math.max(base.h, visualViewport.height);
+  });
+  document.addEventListener('focusout', ()=>setTimeout(()=>{ if(!document.activeElement || document.activeElement===document.body) document.body.classList.remove('kb'); }, 50));
+}
 
 /* ---------- Dark mode ---------- */
-const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
-const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
 function setTheme(t){
   document.documentElement.dataset.theme = t;
   const dark = t==='dark';
-  $('#theme').innerHTML = dark ? SUN : MOON;
+  $('#theme').innerHTML = dark ? I.sun : I.moon;
   $('#theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   document.querySelector('meta[name=theme-color]').content = dark ? '#11151d' : '#1d3a6e';
 }
@@ -543,8 +702,7 @@ let savedTheme = null; try{ savedTheme = localStorage.getItem(KEY+'.theme'); }ca
 setTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
 /* ---------- Start ---------- */
-buildForm(); updateProgress();
-if(sectionStarted(SECTIONS[0]) || SECTIONS.some(sectionStarted)) setStatus('Welcome back. Your earlier answers are still here.');
+route();
 </script>
 </body>
 </html>
