@@ -29,3 +29,24 @@ function care_db(): PDO
     );
     return $pdo;
 }
+
+// The answers as plain text, section by section (for email and "Copy as text")
+function care_text(array $view, string $nurse): string
+{
+    $out = ['CARE NOTES FOR MUM'];
+    if ($nurse !== '') {
+        $out[] = 'From ' . $nurse;
+    }
+    foreach ($view as $sec) {
+        if (empty($sec['items'])) {
+            continue;
+        }
+        $out[] = '';
+        $out[] = ($sec['n'] ?? '') . '. ' . strtoupper((string) ($sec['title'] ?? ''));
+        foreach ($sec['items'] as $it) {
+            $a = (string) ($it['a'] ?? '');
+            $out[] = ($it['q'] ?? '') . ':' . (str_contains($a, "\n") ? "\n" : ' ') . $a;
+        }
+    }
+    return implode("\n", $out);
+}

@@ -43,25 +43,6 @@ function when(?string $dt): string
     }
     return date('j M Y, g:ia', $t);
 }
-
-function as_text(array $view, string $nurse): string
-{
-    $out = ['Care notes for Mum'];
-    if ($nurse !== '') {
-        $out[] = 'From ' . $nurse;
-    }
-    foreach ($view as $sec) {
-        if (empty($sec['items'])) {
-            continue;
-        }
-        $out[] = '';
-        $out[] = ($sec['n'] ?? '') . '. ' . ($sec['title'] ?? '');
-        foreach ($sec['items'] as $it) {
-            $out[] = ($it['q'] ?? '') . ': ' . ($it['a'] ?? '');
-        }
-    }
-    return implode("\n", $out);
-}
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -145,8 +126,8 @@ dd{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
         <span><?= $started ?> of 12 sections started · last typed <?= h(when($r['updated_at'])) ?></span>
         <div class="meter"><i style="width:<?= round($started / 12 * 100) ?>%"></i></div>
       </div>
-      <?php if ($r['sent_at']): ?><span class="pill sent">Sent <?= h(when($r['sent_at'])) ?></span>
-      <?php else: ?><span class="pill">Not sent yet</span><?php endif; ?>
+      <?php if ($r['sent_at']): ?><span class="pill sent">Submitted <?= h(when($r['sent_at'])) ?></span>
+      <?php else: ?><span class="pill">Not submitted yet</span><?php endif; ?>
     </summary>
     <div class="body">
       <?php foreach ($view as $sec): $items = $sec['items'] ?? []; ?>
@@ -160,7 +141,7 @@ dd{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
       <?php endforeach; ?>
       <div class="tools">
         <button type="button" onclick="window.print()">Print or save as PDF</button>
-        <button type="button" data-copy="<?= h(as_text($view, $r['nurse'])) ?>">Copy as text</button>
+        <button type="button" data-copy="<?= h(care_text($view, $r['nurse'])) ?>">Copy as text</button>
         <form method="post" onsubmit="return confirm('Delete this copy of the answers? This cannot be undone.')" style="margin-left:auto">
           <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
           <input type="hidden" name="action" value="delete">

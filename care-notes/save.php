@@ -44,13 +44,27 @@ $pdo->prepare(
        data_json = VALUES(data_json), updated_at = NOW()' . ($sent ? ', sent_at = NOW()' : '')
 )->execute([$id, $nurse, $started, $view, $data]);
 
-// Let the family know when the nurse starts, and each time she presses "Send on WhatsApp"
 $who = $nurse !== '' ? $nurse : 'The nurse';
 $link = 'https://eltech-systems.com/care-notes/view.php';
+
+// Submitted (the Submit button, or Send on WhatsApp): email the full answers to the family
+// (the notify_email address in the server config). A double tap within 20 seconds sends one email.
+if ($sent) {
+    $recent = $before && $before['sent_at'] && strtotime($before['sent_at']) > time() - 20;
+    $mailed = $recent;
+    $to = config()['notify_email'] ?? '';
+    if (!$recent && $to !== '') {
+        $body = care_text($in['view'], $nurse)
+            . "\n\n----\n$started of 12 sections filled in. Submitted " . date('j M Y, g:ia') . ".\n"
+            . "Read or print them any time: $link\n";
+        $mailed = send_mail($to, 'Care notes for Mum from ' . $who, $body);
+    }
+    json_out(['ok' => true, 'mailed' => $mailed]);
+}
+
+// The first time she types, let the family know she has started
 if (!$before) {
     notify_admin('Care notes: ' . $who . ' has started', "$who has started filling in the care notes for Mum.\n\nRead them as she goes: $link\n");
-} elseif ($sent) {
-    notify_admin('Care notes: ' . $who . ' pressed Send', "$who sent the care notes for Mum ($started of 12 sections started).\n\nRead them here: $link\n");
 }
 
 json_out(['ok' => true]);
