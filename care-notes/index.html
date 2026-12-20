@@ -206,9 +206,6 @@ const BSW = ['Better','Same','Worse'], NSO = ['Never','Sometimes','Often'];
 const SECTIONS = [
  {title:'About you', q:[
   T('name','Your name'),
-  {id:'phone',label:'Your phone number',type:'tel'},
-  D('started','Date you started caring for Mum'),
-  D('today','Today\'s date'),
  ]},
  {title:'Blood pressure', q:[
   A('bp_usual','Her usual readings'),
@@ -357,7 +354,7 @@ const ph = id => PH[id] ? ` placeholder="${esc(PH[id])}"` : '';
 
 /* One line under each section title */
 const ABOUT = [
-  'A few details about you.',
+  'Just your name, so we know who wrote these notes.',
   'How you checked and managed her blood pressure.',
   'What she takes, when, and how.',
   'The exercises that keep her moving.',
@@ -583,7 +580,7 @@ function sectionView(n){
     <form autocomplete="off" onsubmit="return false">${sec.q.map(fieldBox).join('')}</form>
   </div></div>`;
 }
-function countText(a,t){ return a===t ? '✓ All answered' : a ? `${a} of ${t} answered · ${t-a} left` : `${t} questions`; }
+function countText(a,t){ return a===t ? '✓ All answered' : a ? `${a} of ${t} answered · ${t-a} left` : `${t} question${t>1?"s":""}`; }
 
 function reviewView(){
   const left = leftCount();
